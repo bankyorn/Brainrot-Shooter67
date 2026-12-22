@@ -41,6 +41,8 @@ const S = {
   tung: () => { tone(230, 95, 0.22, 1.2, 'sine'); tone(620, 240, 0.05, 0.4, 'triangle'); noise(0.05, 0.4, 2000); },
   hit: () => tone(300, 160, 0.05, 0.12, 'triangle'),
   die: () => tone(rnd(500, 700), 120, 0.28, 0.2, 'sine'),
+  gore: () => { noise(0.22, 0.8, 900); noise(0.12, 0.5, 2200, 0.05); tone(rnd(120, 170), 40, 0.18, 0.5, 'triangle'); },
+  thunder: () => { noise(1.6, 0.8, 420, 0.25); noise(0.5, 0.35, 1800, 0.2); },
   hurt: () => { tone(200, 70, 0.25, 0.5, 'sawtooth'); },
   coin: () => { tone(990, 990, 0.06, 0.14); tone(1480, 1480, 0.12, 0.14, 'square', 0.05); },
   heal: () => { tone(520, 780, 0.15, 0.25, 'sine'); tone(780, 1040, 0.2, 0.25, 'sine', 0.1); },
@@ -62,17 +64,19 @@ export function sfx(name) {
   last[name] = ctx.currentTime;
   S[name]();
 }
-// จังหวะกลองพื้นหลัง: ตุง ตุง ตุง ... ซาฮูร์
-const BEAT = [1, 0, 1, 0, 1, 0, 0, 0, 2, 0, 2, 2, 0, 0, 0, 0];
-let step = 0, acc = 0;
-export function music(dt, intense) {
+// บรรยากาศหลอน: เสียงครางต่ำ ลม เสียงโหยหวน และกลองช้า ๆ ใจเต้นแรงเมื่อ HP ต่ำ
+const BEAT = [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 2, 0, 0, 0];
+let step = 0, acc = 0, heart = 0;
+export function music(dt, intense, hp) {
   if (!ctx || !save.sound || ctx.state !== 'running') return;
+  if (hp < 0.35 && (heart -= dt) <= 0) { heart = 0.8; tone(62, 40, 0.14, 1, 'sine'); tone(55, 36, 0.16, 0.7, 'sine', 0.18); }
   acc += dt;
-  const len = intense ? 0.13 : 0.18;
-  if (acc < len) return;
+  if (acc < (intense ? 0.15 : 0.24)) return;
   acc = 0;
-  const b = BEAT[step++ % BEAT.length];
-  if (b === 1) tone(150, 70, 0.2, 0.32, 'sine');
-  if (b === 2) tone(260, 130, 0.12, 0.2, 'triangle');
-  if (step % 32 === 1) tone(intense ? 82 : 110, intense ? 80 : 108, 2.2, 0.08, 'sawtooth');
+  const b = BEAT[step % BEAT.length];
+  if (b === 1) tone(105, 42, 0.35, 0.4, 'sine');
+  if (b === 2) noise(0.5, 0.1, 700);
+  if (step % 16 === 0) { const f = intense ? 58 : 49; tone(f, f * 0.98, 4, 0.13, 'sawtooth'); tone(f * 1.414, f * 1.4, 4, 0.05, 'sawtooth'); noise(3.5, 0.07, 500); }
+  if (step % 40 === 24) { const f = rnd(420, 640); tone(f, f * 0.55, 1.8, 0.05, 'sine'); tone(f * 1.06, f * 0.57, 1.8, 0.05, 'sine'); }
+  step++;
 }

@@ -2,7 +2,7 @@
 export const G = {
   mode: 'menu', // menu | play | shop | pause | over
   t: 0, player: null, enemies: [], shots: [], foeShots: [], items: [], parts: [], texts: [],
-  zones: [], booms: [], cam: { x: 0, y: 0, zoom: 1, w: 0, h: 0 }, shake: 0, banner: null,
+  zones: [], booms: [], gibs: [], stains: [], lens: [], bolt: 0, cam: { x: 0, y: 0, zoom: 1, w: 0, h: 0 }, shake: 0, banner: null,
 };
 export const rand = (a = 1, b) => (b === undefined ? Math.random() * a : a + Math.random() * (b - a));
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -13,6 +13,31 @@ export function burst(x, y, n, color, speed = 160, size = 5) {
     const a = rand(Math.PI * 2), s = rand(0.3, 1) * speed, life = rand(0.25, 0.7);
     G.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life, max: life, color, size: rand(0.5, 1) * size });
   }
+}
+const BLOOD = ['#8e0418', '#b30a22', '#6d0212', '#c91530'];
+// รอยเลือดถาวรบนพื้น (render เป็นคนวาดลงแผ่นเลือด)
+export function stain(x, y, r) { if (G.stains.length < 400) G.stains.push({ x, y, r }); }
+// เลือดพุ่งจากความสูง z ไปตามทิศที่โดนยิง แล้วตกลงพื้นเป็นรอย
+export function bleed(x, y, z, n, dx = 0, dy = 0, power = 1) {
+  for (let i = 0; i < n && G.parts.length < 450; i++) {
+    const a = rand(Math.PI * 2), s = rand(20, 150) * power, k = rand(0.2, 1);
+    G.parts.push({ x, y: y - z, vx: Math.cos(a) * s + dx * k, vy: Math.sin(a) * s * 0.6 + dy * k - rand(40, 210) * power,
+      g: 720, floor: y + rand(-14, 22), life: 1.6, max: 1.6, color: BLOOD[i % 4], size: rand(2, 6) * Math.sqrt(power), blood: true });
+  }
+}
+// ฉีกภาพผีเป็นชิ้น ๆ กระเด็นออกไป
+export function gibs(e, power = 1) {
+  const d = e.def, cols = d.boss ? 4 : 2, rows = d.boss ? 5 : 3;
+  if (G.gibs.length > 110) G.gibs.splice(0, 20);
+  for (let c = 0; c < cols; c++) for (let q = 0; q < rows; q++) {
+    const a = rand(Math.PI * 2), s = rand(40, 190) * power;
+    G.gibs.push({ sprite: d.sprite, u: c / cols, v: q / rows, uw: 1 / cols, vh: 1 / rows, h: d.h / rows, face: e.face, x: e.x + (c - cols / 2 + 0.5) * 14, y: e.y, z: d.h * (1 - (q + 0.5) / rows),
+      vx: Math.cos(a) * s + e.kx * 0.5, vy: Math.sin(a) * s * 0.7 + e.ky * 0.5, vz: rand(90, 300) * power, rot: 0, vr: rand(-10, 10), life: rand(5, 9) });
+  }
+}
+export function lens(n, size) {
+  for (let i = 0; i < n; i++) G.lens.push({ x: Math.random(), y: Math.random(), r: rand(0.5, 1) * size, k: Math.floor(rand(6)), a: rand(6.28), life: rand(1.6, 2.8) });
+  if (G.lens.length > 12) G.lens.splice(0, G.lens.length - 12);
 }
 export function floatText(x, y, text, color = '#fff', size = 16) {
   if (G.texts.length > 70) G.texts.shift();

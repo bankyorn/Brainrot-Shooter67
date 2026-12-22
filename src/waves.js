@@ -1,10 +1,11 @@
 import { ENEMIES, waveCount, bossFor, COMBO, MAX_ALIVE, FINAL_WAVE } from './config.js';
-import { G, rand, burst, floatText, banner, dist, shake } from './state.js';
+import { G, rand, burst, bleed, gibs, stain, lens, floatText, banner, dist, shake } from './state.js';
 import { spawnEnemy } from './enemies.js';
 import { refillAmmo } from './player.js';
 import { sfx } from './audio.js';
 
 export function startWave(n) {
+  G.dry = n > 1; // เลือดเก่าจางลงบางส่วนทุก wave
   G.wave = n; G.left = waveCount(n); G.spawnT = 1.6; G.clearT = 0; G.bossPending = bossFor(n); G.boss = null;
   const fresh = Object.values(ENEMIES).filter(e => e.from === n && n > 1).map(e => e.name);
   banner(`WAVE ${n}`, G.bossPending ? 'บอส: ' + ENEMIES[G.bossPending].name : fresh.length ? 'ผีใหม่: ' + fresh.join(', ') : 'ลุย!');
@@ -17,6 +18,7 @@ function pick() {
   return 'ghost';
 }
 export function updateWave(dt) {
+  if ((G.boltT = (G.boltT ?? 9) - dt) <= 0) { G.boltT = rand(14, 28); G.bolt = 0.7; sfx('thunder'); }
   // คอมโบไม่ขาดช่วงที่ไม่มีผีให้ยิง จะได้ต่อข้าม wave ได้
   if (G.enemies.length && (G.comboT -= dt) <= 0) G.combo = 0;
   if ((G.spawnT -= dt) <= 0) {
@@ -38,20 +40,32 @@ export function updateWave(dt) {
     }
   }
 }
+function gore(e) {
+  const d = e.def;
+  // กุมารสลายเป็นเถ้าดำ ไม่มีเลือดและชิ้นส่วน
+  if (e.type === 'kuman') { burst(e.x, e.y - 28, 16, '#1d1522', 170, 11); burst(e.x, e.y - 28, 6, '#ffd35c', 110, 4); return; }
+  const k = d.boss ? 2.2 : d.h > 150 ? 1.5 : 1;
+  bleed(e.x, e.y, d.h * 0.5, d.boss ? 130 : 26 * k, e.kx * 0.8, e.ky * 0.7, k);
+  gibs(e, k);
+  stain(e.x, e.y, d.r * 1.9);
+  for (let i = 0; i < 4 * k; i++) stain(e.x + rand(-1, 1) * d.r * 2.2, e.y + rand(-1, 1) * d.r * 1.5, d.r * rand(0.4, 1));
+  sfx('gore');
+}
 export function onKill(e) {
   const p = G.player, d = e.def;
   G.kills++; G.combo++; G.comboT = COMBO.window; G.bestCombo = Math.max(G.bestCombo, G.combo);
   const mult = Math.min(COMBO.maxMult, 1 + Math.floor(G.combo / COMBO.step));
   G.score += d.score * mult;
   if (G.combo % COMBO.special === 0) { p.six7 = COMBO.specialTime; banner('SIX SEVEN!', 'ยิงแรง 2 เท่า', 2); sfx('six7'); shake(12); }
-  burst(e.x, e.y - d.h / 2, d.boss ? 80 : 14, '#d9f3ff', d.boss ? 420 : 200, d.boss ? 13 : 7);
+  gore(e);
+  if (dist(e, p) < 120 || d.boss) lens(d.boss ? 6 : 1, 0.16);
   sfx(d.boss ? 'boom' : 'die');
   const drop = (kind, value) => { const a = rand(6.28), s = d.boss ? rand(90, 260) : rand(20, 70); G.items.push({ kind, value, x: e.x, y: e.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: 0 }); };
   const coins = d.boss ? 12 : d.coin > 6 ? 3 : 1;
   for (let i = 0; i < coins; i++) drop('coin', Math.round(d.coin / coins));
   if (d.boss) {
     drop('heart', 40); drop('ammo', 1); shake(18);
-    if (e.type === 'king') { G.left = 0; for (const o of [...G.enemies]) if (!o.dead) { o.dead = true; burst(o.x, o.y - 40, 10, '#d9f3ff'); } }
+    if (e.type === 'king') { G.left = 0; for (const o of [...G.enemies]) if (!o.dead) { o.dead = true; gore(o); } }
     return;
   }
   const r = rand();

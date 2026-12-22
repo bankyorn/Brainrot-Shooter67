@@ -1,5 +1,5 @@
 import { HEROES, WEAPONS, WEAPON_KEYS, DASH, GUN_Z, MAP } from './config.js';
-import { G, rand, burst, floatText, shake, dist, banner, clamp } from './state.js';
+import { G, rand, burst, bleed, stain, lens, floatText, shake, dist, banner, clamp } from './state.js';
 import { input, take } from './input.js';
 import { collide, bound } from './world.js';
 import { hurtEnemy, explode } from './projectiles.js';
@@ -42,7 +42,7 @@ export function hurtPlayer(dmg) {
   const p = G.player;
   if (p.inv > 0 || p.dash > 0 || p.rush > 0 || G.mode !== 'play' || p.hp <= 0) return;
   p.hp = Math.max(0, p.hp - dmg); p.inv = 0.55; p.hurt = 0.3;
-  shake(8); sfx('hurt'); floatText(p.x, p.y - 100, '-' + dmg, '#ff5a5a', 22);
+  shake(8); sfx('hurt'); bleed(p.x, p.y, 50, 14); lens(2, 0.22); floatText(p.x, p.y - 100, '-' + dmg, '#ff5a5a', 22);
 }
 function fire(p) {
   const w = WEAPONS[p.weapon], a = p.ammo[p.weapon];
@@ -75,7 +75,7 @@ function slam(p) {
   p.swing = 0.24; p.slams--; p.slamT = 0.27;
   const R = 185; sfx('tung'); shake(9);
   G.booms.push({ x: p.x, y: p.y, r: R, life: 0.35, max: 0.35, ring: true });
-  floatText(p.x, p.y - 120, 'ตุง!', '#ffd34d', 34);
+  floatText(p.x, p.y - 120, 'ตุง!', '#ff6fa5', 34);
   for (const e of [...G.enemies]) {
     const d = dist(e, p);
     if (d < R + e.r) hurtEnemy(e, 38 * damageMult(p), (e.x - p.x) / (d || 1) * 420, (e.y - p.y) / (d || 1) * 420);
@@ -115,6 +115,8 @@ export function updatePlayer(dt) {
     p.dash -= dt; [vx, vy] = p.dashDir; sp = DASH.speed; burst(p.x, p.y - 20, 1, '#ffffff', 40, 6);
   }
   p.x += vx * sp * dt; p.y += vy * sp * dt;
+  // เหยียบเลือดแล้วทิ้งรอยเท้า
+  if ((p.stepD = (p.stepD || 0) + Math.hypot(vx, vy) * sp * dt) > 34) { p.stepD = 0; p.foot = -(p.foot || 1); if (G.kills > 3) stain(p.x + p.foot * 7, p.y, 4.5); }
   p.walk = vx || vy ? p.walk + dt * sp / 18 : 0;
   collide(p, p.r); bound(p, p.r);
   if (p.slams > 0 && (p.slamT -= dt) <= 0) slam(p);

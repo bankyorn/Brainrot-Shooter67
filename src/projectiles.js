@@ -1,4 +1,4 @@
-import { G, burst, floatText, shake, dist, rand } from './state.js';
+import { G, burst, bleed, stain, floatText, shake, dist, rand } from './state.js';
 import { blocked, outside } from './world.js';
 import { hurtPlayer } from './player.js';
 import { onKill } from './waves.js';
@@ -10,12 +10,14 @@ export function hurtEnemy(e, dmg, kx = 0, ky = 0) {
   const k = e.def.boss ? 0.06 : e.def.h > 150 ? 0.3 : 1;
   e.kx += kx * k; e.ky += ky * k;
   floatText(e.x, e.y - e.def.h * 0.8, Math.round(dmg), dmg >= 60 ? '#ffb02e' : '#fff', dmg >= 60 ? 22 : 15);
+  if (e.type === 'kuman') burst(e.x, e.y - 30, 3, '#2a2030', 90, 6);
+  else bleed(e.x, e.y, e.def.h * rand(0.35, 0.65), Math.min(12, 3 + dmg / 7), kx * 1.6, ky * 1.2);
   sfx('hit');
   if (e.hp <= 0) { e.dead = true; onKill(e); }
 }
 export function explode(x, y, r, dmg) {
   G.booms.push({ x, y, r, life: 0.4, max: 0.4 });
-  burst(x, y - 15, 22, '#ff9a3c', 330, 9); burst(x, y - 15, 10, '#5b5560', 160, 12);
+  burst(x, y - 15, 22, '#ff9a3c', 330, 9); burst(x, y - 15, 10, '#2b2329', 160, 12);
   shake(10); sfx('boom');
   for (const e of [...G.enemies]) {
     const d = dist(e, { x, y });
@@ -40,7 +42,7 @@ export function updateShots(dt) {
       if (!hit && !blocked(s.x, s.y) && !outside(s) && s.life > 0) continue;
       s.dead = true;
       if (s.blast) explode(s.x, hit ? hit.y : s.y, s.blast, s.dmg);
-      else if (hit) { hurtEnemy(hit, s.dmg, Math.cos(s.a) * s.knock, Math.sin(s.a) * s.knock); burst(s.x, s.y - s.z, 3, '#cfeaff', 120, 4); }
+      else if (hit) { hurtEnemy(hit, s.dmg, Math.cos(s.a) * s.knock, Math.sin(s.a) * s.knock); }
       else if (s.life > 0) burst(s.x, s.y - s.z, 3, '#c9a26b', 100, 3);
     }
   }
@@ -58,7 +60,20 @@ export function updateShots(dt) {
 }
 export function updateFx(dt) {
   for (const q of G.parts) { q.life -= dt; q.vy += (q.g || 0) * dt; q.x += q.vx * dt; q.y += q.vy * dt; if (!q.g) { q.vx *= 0.94; q.vy *= 0.94; } }
+  for (const q of G.parts) if (q.blood && q.vy > 0 && q.y >= q.floor) { q.life = 0; stain(q.x, q.floor, q.size * rand(1.2, 2.6)); }
   G.parts = G.parts.filter(q => q.life > 0);
+  for (const q of G.gibs) {
+    q.life -= dt;
+    if (q.rest) continue;
+    q.vz -= 700 * dt; q.z += q.vz * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.rot += q.vr * dt;
+    if (q.z > 0) continue;
+    q.z = 0; stain(q.x, q.y, rand(9, 20));
+    if (q.vz < -130) { q.vz *= -0.35; q.vx *= 0.5; q.vy *= 0.5; q.vr *= 0.5; } else q.rest = true;
+  }
+  G.gibs = G.gibs.filter(q => q.life > 0);
+  for (const l of G.lens) l.life -= dt;
+  G.lens = G.lens.filter(l => l.life > 0);
+  G.bolt = Math.max(0, G.bolt - dt);
   for (const t of G.texts) { t.life -= dt; t.y -= 50 * dt; }
   G.texts = G.texts.filter(t => t.life > 0);
   for (const b of G.booms) b.life -= dt;

@@ -13,7 +13,7 @@ const width = (id, k) => { $(id).style.transform = `scaleX(${Math.max(0, Math.mi
 export function show(id) {
   $('loading-screen').hidden = true;
   document.querySelectorAll('.screen').forEach(s => { s.hidden = s.id !== id; });
-  $('hud').hidden = id === 'menu' || id === 'heroes';
+  $('hud').hidden = !!id;
   document.body.classList.toggle('playing', !id);
   if (id) $(id).querySelector('.go')?.focus({ preventScroll: true });
 }

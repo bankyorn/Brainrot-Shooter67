@@ -1,4 +1,4 @@
-import { G } from './state.js';
+import { G, bleed, lens, stain } from './state.js';
 import { initInput, readInput, take, releaseAll, setTouch, input } from './input.js';
 import { newPlayer, updatePlayer } from './player.js';
 import { updateShots, updateFx } from './projectiles.js';
@@ -21,7 +21,7 @@ function resize() {
 }
 function start(endless = false) {
   releaseAll();
-  Object.assign(G, { player: newPlayer(save.hero), enemies: [], shots: [], foeShots: [], items: [], parts: [], texts: [], zones: [], booms: [],
+  Object.assign(G, { player: newPlayer(save.hero), enemies: [], shots: [], foeShots: [], items: [], parts: [], texts: [], zones: [], booms: [], gibs: [], stains: [], lens: [], bolt: 0, wipe: true,
     score: 0, kills: 0, combo: 0, comboT: 0, bestCombo: 0, endless, shake: 0, mode: 'play' });
   deathT = 0; follow(0, true); ui.show(null); startWave(1);
 }
@@ -47,14 +47,14 @@ function finish(win) {
 function update(dt) {
   G.t += dt; updateFx(dt);
   if (G.player.hp <= 0) { // หน่วงเล็กน้อยก่อนขึ้นหน้าสรุป
-    if (!deathT) { G.texts = []; sfx('boom'); }
+    if (!deathT) { G.texts = []; sfx('gore'); sfx('boom'); bleed(G.player.x, G.player.y, 45, 90, 0, 0, 1.6); lens(6, 0.3); stain(G.player.x, G.player.y, 60); }
     if ((deathT += dt) > 1.2) finish(false);
     return;
   }
   readInput(); updatePlayer(dt); updateShots(dt); updateEnemies(dt); updateItems(dt);
   if (G.player.hp <= 0) return;
   const r = updateWave(dt);
-  follow(dt); music(dt, !!G.boss && !G.boss.dead);
+  follow(dt); music(dt, !!G.boss && !G.boss.dead, G.player.hp / G.player.maxHp);
   if (r === 'win') finish(true);
   if (r === 'shop') {
     const fresh = G.wave === 5 && unlock('tralalero');
@@ -77,7 +77,7 @@ async function boot() {
   });
   initInput(canvas);
   if (matchMedia('(pointer: coarse)').matches) setTouch(true);
-  await loadArt(canvas);
+  await Promise.all([loadArt(canvas), document.fonts.load('700 20px Mali', 'กA').catch(() => {})]);
   resize(); addEventListener('resize', resize);
   addEventListener('blur', pause);
   document.addEventListener('visibilitychange', () => document.hidden && pause());
