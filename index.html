@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#121026">
+<title>Brainrot Shooter 67</title>
+<meta name="claude:search" content="Brainrot Shooter 67: เกมยิงผีมุมมองด้านบนแนว zombie shooter เล่นเป็น Tung Tung Tung Sahur เอาตัวรอดจากผีไทย 10 wave เก็บเหรียญ ซื้อปืน และสู้บอส ภาพการ์ตูนหมู่บ้านตอนกลางคืน A top-down ghost shooter game for desktop and touch.">
+<link rel="icon" href="assets/player_tungtung.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" hidden>
+  <div class="tl">
+    <div class="bar hp"><i id="hp-fill"></i><span id="hp-text"></span></div>
+    <div id="coins" class="chip"></div><div id="buffs"></div>
+  </div>
+  <div class="tc">
+    <div id="wave"></div><div id="remain"></div>
+    <div id="boss" hidden><span id="boss-name"></span><div class="bar"><i id="boss-fill"></i></div></div>
+  </div>
+  <div class="tr">
+    <button class="icon" data-act="pause" aria-label="หยุดเกม">❚❚</button><div id="score"></div>
+    <div id="combo" hidden><b id="combo-n"></b> คอมโบ <em id="combo-x"></em><div class="bar"><i id="combo-fill"></i></div></div>
+  </div>
+  <div class="bc"><div id="weapons"></div><div><span id="gun"></span> <b id="ammo"></b></div></div>
+  <div class="keys"><span class="cd cd-dash"><b>Space</b> พุ่ง</span><span class="cd cd-skill"><b>E</b> สกิล</span></div>
+  <div class="pads">
+    <button class="cd cd-dash" data-act="press:dash">พุ่ง</button><button class="cd cd-skill" data-act="press:skill">สกิล</button>
+  </div>
+</div>
+<div class="stick" id="stick-move"><i></i></div><div class="stick" id="stick-aim"><i></i></div>
+
+<main>
+  <section class="screen" id="loading-screen"><p id="loading">กำลังโหลด...</p></section>
+
+  <section class="screen" id="menu" hidden>
+    <img class="art" src="assets/menu_background.png" alt="Tung Tung Tung Sahur ถือไม้กลางหมู่บ้านผีสิง">
+    <div class="col">
+      <h1>Brainrot<br>Shooter <span>67</span></h1>
+      <p id="best"></p>
+      <button class="btn go" data-act="heroes">เริ่มเกม</button>
+      <div class="row"><button class="btn alt" data-act="sound"></button><button class="btn alt" data-act="shake"></button></div>
+      <p class="help desk"><b>WASD</b> เดิน · <b>เมาส์</b> เล็งและยิง · <b>Space</b> พุ่งหลบ<br><b>E / คลิกขวา</b> สกิล · <b>1-4</b> เปลี่ยนปืน · <b>R</b> รีโหลด</p>
+      <p class="help mob">ลากซีกซ้ายของจอเพื่อเดิน<br>ลากซีกขวาเพื่อเล็งและยิง</p>
+    </div>
+  </section>
+
+  <section class="screen" id="heroes" hidden>
+    <h2>เลือกตัวละคร</h2><div class="grid three" id="hero-list"></div>
+    <div class="row"><button class="btn alt" data-act="menu">กลับ</button><button class="btn go" data-act="start">ลุย!</button><button class="btn purple" id="endless" data-act="endless">Endless</button></div>
+  </section>
+
+  <section class="screen over-game" id="shop" hidden>
+    <h2><span id="shop-title"></span> <span class="chip">🪙 <span id="shop-coins"></span></span></h2>
+    <p id="shop-note"></p>
+    <div class="grid" id="shop-list"></div><button class="btn go" data-act="next">wave ถัดไป</button>
+  </section>
+
+  <section class="screen over-game" id="pause" hidden>
+    <h2>หยุดเกม</h2><button class="btn go" data-act="resume">เล่นต่อ</button>
+    <div class="row"><button class="btn alt" data-act="sound"></button><button class="btn alt" data-act="shake"></button></div>
+    <button class="btn alt" data-act="menu">ออกไปเมนู</button>
+  </section>
+
+  <section class="screen over-game" id="over" hidden>
+    <h2 id="over-title"></h2><p id="over-notes"></p><dl id="over-stats"></dl>
+    <div class="row"><button class="btn go" data-act="retry">เล่นอีกครั้ง</button><button class="btn purple" id="continue" data-act="continue">ไปต่อแบบ Endless</button><button class="btn alt" data-act="menu">เมนู</button></div>
+  </section>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
