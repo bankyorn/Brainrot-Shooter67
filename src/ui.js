@@ -19,9 +19,24 @@ export function show(id) {
   if (id) $(id).querySelector('.go')?.focus({ preventScroll: true });
 }
 export function loading() { $('loading').textContent = tr(MAPS[save.map].name) + '...'; show('loading-screen'); $('loading-screen').hidden = false; }
+// เต็มจอ: iPhone ไม่ยอมให้เว็บขยายเอง ต้องเพิ่มไปหน้าจอโฮมแทน
+const doc = document, root = doc.documentElement, fsReq = root.requestFullscreen || root.webkitRequestFullscreen;
+const canFull = !!fsReq && (doc.fullscreenEnabled ?? doc.webkitFullscreenEnabled ?? false);
+const iPhone = /iPhone|iPod/.test(navigator.userAgent), standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+export const isFull = () => !!(doc.fullscreenElement || doc.webkitFullscreenElement);
+const showFull = !standalone && (canFull || iPhone);
+let tipT;
+function tip(t) { $('tip').textContent = t; $('tip').hidden = false; clearTimeout(tipT); tipT = setTimeout(() => { $('tip').hidden = true; }, 6000); }
+function full() {
+  if (!canFull) { tip(tr(['บน iPhone: กดปุ่มแชร์ แล้วเลือก "เพิ่มไปยังหน้าจอโฮม" จากนั้นเปิดเกมจากไอคอน จะเต็มจอเอง', 'On iPhone: tap Share, choose "Add to Home Screen", then open the game from its icon to play fullscreen.'])); return; }
+  const r = isFull() ? (doc.exitFullscreen || doc.webkitExitFullscreen).call(doc) : fsReq.call(root);
+  r?.catch?.(() => tip(tr(['เบราว์เซอร์นี้ไม่อนุญาตให้เปิดเต็มจอ', 'This browser did not allow fullscreen.'])));
+}
 export function initUI(actions) {
+  doc.body.classList.toggle('no-fs', !showFull);
+  for (const n of ['fullscreenchange', 'webkitfullscreenchange']) doc.addEventListener(n, () => { toggles(); if (G.mode === 'menu') draw(); if (!isFull()) actions.pause(); });
   const flip = k => () => { save[k] = !save[k]; store(); toggles(); if (G.mode === 'menu') draw(); };
-  const acts = { ...actions, sound: flip('sound'), shake: flip('shake'), lock: flip('lock'), tab: openTab, pick, hero: pickHero, buy, own, equip,
+  const acts = { ...actions, sound: flip('sound'), shake: flip('shake'), lock: flip('lock'), full, tab: openTab, pick, hero: pickHero, buy, own, equip,
     lang: () => { setLang(save.lang === 'en' ? 'th' : 'en'); toggles(); if (G.mode === 'menu') draw(); } };
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-act]');
@@ -47,6 +62,7 @@ export function initUI(actions) {
 const onOff = v => tr(v ? ['เปิด', 'On'] : ['ปิด', 'Off']);
 function toggles() {
   document.querySelectorAll('.box [data-act=sound]').forEach(b => { b.textContent = tr(['เสียง: ', 'Sound: ']) + onOff(save.sound); });
+  document.querySelectorAll('.box [data-act=full]').forEach(b => { b.textContent = tr(['เต็มจอ: ', 'Fullscreen: ']) + onOff(isFull()); });
   document.querySelectorAll('.box [data-act=lock]').forEach(b => { b.textContent = tr(['ล็อกเป้า: ', 'Lock-on: ']) + onOff(save.lock); });
   document.querySelectorAll('.box [data-act=shake]').forEach(b => { b.textContent = tr(['จอสั่น: ', 'Shake: ']) + onOff(save.shake); });
 }
@@ -131,7 +147,7 @@ function draw() {
   if (tab === 'settings') {
     const row = (act, name, on) => `<button class="set" data-act="${act}" aria-pressed="${on}"><span>${name}</span><b>${onOff(on)}</b></button>`;
     const key = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
-    el.innerHTML = `<div class="settings"><section><h2>${tr(['ตั้งค่า', 'Settings'])}</h2>${row('sound', tr(['เสียง', 'Sound']), save.sound)}${row('shake', tr(['จอสั่น', 'Screen shake']), save.shake)}${row('lock', tr(['ล็อกเป้าอัตโนมัติ', 'Auto lock-on']), save.lock)}
+    el.innerHTML = `<div class="settings"><section><h2>${tr(['ตั้งค่า', 'Settings'])}</h2>${row('sound', tr(['เสียง', 'Sound']), save.sound)}${row('shake', tr(['จอสั่น', 'Screen shake']), save.shake)}${row('lock', tr(['ล็อกเป้าอัตโนมัติ', 'Auto lock-on']), save.lock)}${showFull ? row('full', tr(['เต็มจอ', 'Fullscreen']), isFull()) : ''}
       <button class="set" data-act="lang"><span>ภาษา / Language</span><b>${tr(['ไทย', 'English'])}</b></button></section>
       <section><h2>${tr(['วิธีเล่น', 'Controls'])}</h2><dl class="keys-list">${document.body.classList.contains('touch')
         ? key(tr(['ลากซีกซ้าย', 'Drag left side']), tr(['เดิน', 'Move'])) + key(tr(['ลากซีกขวา', 'Drag right side']), tr(['เล็งและยิง', 'Aim and fire'])) + key(tr(['กดปุ่มหมัดค้าง', 'Hold the fist']), tr(save.lock ? ['ยิงผีใกล้สุด', 'Fire at the nearest ghost'] : ['ยิงไปทางที่หัน', 'Fire where you face'])) + key(tr(['ลากปุ่มสกิล', 'Drag a skill']), tr(['เล็งจุดที่จะยิง', 'Aim it'])) + key(tr(['แตะรูปปืน', 'Tap a weapon']), tr(['เปลี่ยนปืน', 'Switch']))

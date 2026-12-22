@@ -7,6 +7,11 @@
 <title>Brainrot Shooter 67</title>
 <meta name="claude:search" content="Brainrot Shooter 67: เกมยิงผีมุมมองด้านบนแนว zombie shooter เลือกตัวละคร brainrot 8 ตัว ลุย 5 แมป แมปละ 10 wave เก็บเหรียญ ซื้ออาวุธ และสู้บอส เมนูสีดำแดงเลือด ฉากมืดหลอน สลับภาษาไทย/อังกฤษได้ ฟอนต์มาลี A dark, bloody cartoon top-down ghost shooter game with five maps and eight heroes, for desktop and touch.">
 <link rel="icon" href="assets/player_tungtung.webp">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -22,7 +27,7 @@
     <div id="boss" hidden><span id="boss-name"></span><div class="bar"><i id="boss-fill"></i></div></div>
   </div>
   <div class="tr">
-    <button class="icon" data-act="pause" aria-label="หยุดเกม / Pause">❚❚</button><div id="score"></div>
+    <button class="icon fs" data-act="full" aria-label="เต็มจอ / Fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="icon" data-act="pause" aria-label="หยุดเกม / Pause">❚❚</button><div id="score"></div>
     <div id="combo" hidden><b id="combo-n"></b> <span data-en="combo">คอมโบ</span> <em id="combo-x"></em><div class="bar"><i id="combo-fill"></i></div></div>
   </div>
   <div class="bc"><div id="weapons"></div><div><span id="gun"></span> <b id="ammo"></b></div></div>
@@ -36,6 +41,7 @@
 </div>
 <div class="stick" id="stick-move"><i></i></div><div class="stick" id="stick-aim"><i></i></div><div class="stick" id="stick-skill"><i></i></div><div id="cancel" aria-hidden="true">✕</div>
 
+<p id="tip" role="status" hidden></p>
 <main>
   <section class="screen" id="loading-screen"><p id="loading">กำลังโหลด...</p></section>
 
@@ -66,7 +72,7 @@
 
   <section class="screen over-game" id="pause" hidden>
     <div class="panel box"><h2 data-en="Paused">หยุดเกม</h2><button class="btn go" data-act="resume" data-en="Resume">เล่นต่อ</button>
-    <div class="row"><button class="btn alt" data-act="sound"></button><button class="btn alt" data-act="shake"></button><button class="btn alt" data-act="lock"></button><button class="btn alt" data-act="lang">ไทย / EN</button></div>
+    <div class="row"><button class="btn alt" data-act="sound"></button><button class="btn alt" data-act="shake"></button><button class="btn alt" data-act="lock"></button><button class="btn alt fs" data-act="full"></button><button class="btn alt" data-act="lang">ไทย / EN</button></div>
     <button class="btn alt" data-act="menu" data-en="Quit to menu">ออกไปเมนู</button></div>
   </section>
 

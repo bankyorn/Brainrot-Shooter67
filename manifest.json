@@ -1,0 +1,20 @@
+{
+  "name": "Brainrot Shooter 67",
+  "short_name": "Brainrot 67",
+  "start_url": "./",
+  "display": "fullscreen",
+  "background_color": "#050203",
+  "theme_color": "#050203",
+  "icons": [
+    {
+      "src": "assets/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
