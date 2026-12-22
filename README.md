@@ -1,10 +1,10 @@
 # Brainrot Shooter 67
 
-### ▶ [Play now / เล่นเลย](https://bankyorn.github.io/Brainrot-Shooter67/)
+### ▶ [Play now](https://bankyorn.github.io/Brainrot-Shooter67/)
 
 **[English](#english) | [ภาษาไทย](#ภาษาไทย)**
 
-![Map select / หน้าเลือกแมป](docs/menu.webp)
+![Map select](docs/menu.webp)
 
 | Midnight Carnival / งานวัดสยอง | Dead Hospital / โรงพยาบาลร้าง | Temple Graveyard / ป่าช้าวัดร้าง |
 |---|---|---|
