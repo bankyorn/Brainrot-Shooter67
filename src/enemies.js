@@ -3,11 +3,11 @@ import { ENEMIES, hpScale, MAX_ALIVE } from './config.js';
 import { G, rand, dist, shake, burst, banner } from './state.js';
 import { collide, bound, spawnPoint } from './world.js';
 import { hurtPlayer } from './player.js';
-import { foeShot } from './projectiles.js';
+import { foeShot, strike, lob, hurtEnemy } from './projectiles.js';
 import { sfx } from './audio.js';
 
-export function spawnEnemy(type, at) {
-  const def = ENEMIES[type], p = at || spawnPoint(def.h), hp = def.hp * hpScale(G.wave);
+export function spawnEnemy(type, at, k = 1) {
+  const def = ENEMIES[type], p = at || spawnPoint(def.h), hp = def.hp * hpScale(G.wave) * k;
   const e = { type, def, x: p.x, y: p.y, r: def.r, hp, maxHp: hp, t: rand(10), kx: 0, ky: 0, flash: 0, atk: 0,
     face: 1, act: null, timer: rand(1.2, 2.5), summon: 6, phase: 1, hop: 0, seed: rand(100), born: 0 };
   G.enemies.push(e);
@@ -39,11 +39,11 @@ function phitakhon(e, dt, p, d, a) {
     return [Math.cos(e.act.a) * 620, Math.sin(e.act.a) * 620];
   }
   if (e.summon <= 0 && G.enemies.length < MAX_ALIVE - 4) {
-    e.summon = 9; sfx('warn');
+    e.summon = 9; sfx('ogre', e);
     for (let i = 0; i < 4; i++) spawnEnemy('kuman', { x: e.x + Math.cos(i * 1.57) * 80, y: e.y + Math.sin(i * 1.57) * 60 });
   }
   if ((e.timer -= dt) <= 0 && d < 620) {
-    e.act = { kind: 'aim', t: 0.8, a }; sfx('warn');
+    e.act = { kind: 'aim', t: 0.8, a }; sfx('growl', e);
     warn(e, 0.8, { x: e.x, y: e.y, a, len: 470, w: e.r * 2 });
     return [0, 0];
   }
@@ -52,7 +52,7 @@ function phitakhon(e, dt, p, d, a) {
 function king(e, dt, p, d, a) {
   const phase = e.hp > e.maxHp * 0.66 ? 1 : e.hp > e.maxHp * 0.33 ? 2 : 3;
   if (phase !== e.phase) {
-    e.phase = phase; e.act = null; e.timer = 1.2; G.foeShots = []; shake(16); sfx('six7');
+    e.phase = phase; e.act = null; e.timer = 1.2; G.foeShots = []; shake(16); sfx('roar', e);
     banner(phase === 2 ? 'SIX... SEVEN...' : tr(['ราชาผีคลั่งแล้ว!', 'THE KING SNAPS!']), tr(['เฟส ', 'Phase ']) + phase);
     const n = Math.min(5, MAX_ALIVE - G.enemies.length);
     for (let i = 0; i < n; i++) spawnEnemy(phase === 2 ? 'ghost' : 'kuman', { x: e.x + Math.cos(i * 1.26) * 110, y: e.y + Math.sin(i * 1.26) * 80 });
@@ -60,7 +60,7 @@ function king(e, dt, p, d, a) {
   if (e.act) {
     e.act.t -= dt;
     if (e.act.t <= 0) {
-      const k = e.act.kind; e.act = null; e.timer = [0, 1.9, 1.6, 1.1][phase]; sfx('fire');
+      const k = e.act.kind; e.act = null; e.timer = [0, 1.9, 1.6, 1.1][phase]; sfx('spit', e);
       if (k === 'ring') {
         const n = phase === 3 ? 20 : 14, o = rand(1);
         for (let i = 0; i < n; i++) foeShot(e.x, e.y - 50, o + i / n * Math.PI * 2, 165, e.def.shot, { color: '#5ff0ff', ghost: true });
@@ -72,21 +72,118 @@ function king(e, dt, p, d, a) {
   if ((e.timer -= dt) <= 0) {
     const pool = phase === 1 ? ['ring', 'fan'] : ['67', 'ring', '67', 'fan'];
     e.act = { kind: pool[(e.n = (e.n || 0) + 1) % pool.length], t: 0.7 };
-    warn(e, 0.7, { x: e.x, y: e.y, r: 120 }); sfx('warn');
+    warn(e, 0.7, { x: e.x, y: e.y, r: 120 }); sfx('growl', e);
     return [0, 0];
   }
   const s = e.def.speed * (phase === 3 ? 1.6 : 1), dir = d > 280 ? 1 : 0.15;
   return [Math.cos(a) * s * dir, Math.sin(a) * s * dir];
 }
+// บอสแมปใหม่: วนท่าตามรายการ moves ใน config
+function boss(e, dt, p, d, a) {
+  const D = e.def, rage = e.hp < e.maxHp / 2, col = { color: D.color, ghost: true }, cast = t => { e.act.t = t; };
+  if (rage && e.phase === 1) { e.phase = 2; e.n = 0; e.act = null; e.timer = 1; G.foeShots = []; shake(16); sfx('roar', e); banner(tr(D.rage), '', 2); }
+  if (e.act) {
+    const k = e.act.kind; e.act.t -= dt;
+    if (e.act.run) { // ท่าที่ทำต่อเนื่อง
+      if (e.act.t <= 0) { e.act = null; e.timer = rage ? 0.7 : 1.2; return [0, 0]; }
+      if (k === 'charge') { shake(3); burst(e.x, e.y, 1, '#6b5a50', 90, 9); return [Math.cos(e.act.a) * 640, Math.sin(e.act.a) * 640]; }
+      if ((e.act.tick = (e.act.tick || 0) - dt) <= 0) { e.act.tick = 0.1; e.act.a += 0.36; sfx('spit', e, 0.5); for (let i = 0; i < 2; i++) foeShot(e.x, e.y - 50, e.act.a + i * Math.PI, 190, D.shot, col); }
+      return [0, 0];
+    }
+    if (e.act.t > 0) return [0, 0];
+    const act = e.act; e.act = null; e.timer = rage ? 0.8 : 1.4;
+    if (k === 'fan') { sfx('throw', e); for (let i = -3; i <= 3; i++) foeShot(e.x, e.y - 50, a + i * 0.17, 290, D.shot, col); }
+    if (k === 'ring') { sfx('spit', e); const o = rand(1), n = rage ? 20 : 15; for (let i = 0; i < n; i++) foeShot(e.x, e.y - 50, o + i / n * 6.283, 170, D.shot, col); }
+    if (k === 'charge') e.act = { kind: k, run: true, t: 0.72, a: act.a };
+    if (k === 'spiral') e.act = { kind: k, run: true, t: 1.7, a };
+    if (k === 'summon') { sfx('scream', e); const n = Math.min(4, MAX_ALIVE - G.enemies.length); for (let i = 0; i < n; i++) spawnEnemy(D.minion, { x: e.x + Math.cos(i * 1.57) * 100, y: e.y + Math.sin(i * 1.57) * 70 }); }
+    if (k === 'blink') { // หายตัวไปโผล่อีกฝั่งของเรา
+      burst(e.x, e.y - 90, 30, '#6d0212', 260, 12); const b = rand(6.28); e.x = p.x + Math.cos(b) * 300; e.y = p.y + Math.sin(b) * 240; e.born = 0; bound(e, 60); burst(e.x, e.y - 90, 30, '#6d0212', 260, 12); sfx('scream', e); e.timer = 0.35;
+    }
+    return [0, 0];
+  }
+  if ((e.timer -= dt) <= 0) {
+    const list = D.moves[e.phase - 1], k = list[(e.n = (e.n || 0) + 1) % list.length], z = { dmg: D.dmg, color: D.color };
+    if (k === 'summon' && G.enemies.length > 26) return [0, 0];
+    e.act = { kind: k, t: 0.65, a }; sfx('growl', e, 0.8);
+    if (k === 'line' || k === 'line3') { cast(0.85); for (const o of k === 'line' ? [0] : [-0.45, 0, 0.45]) warn(e, 0.8, { x: e.x, y: e.y - 20, a: a + o, len: 640, w: 62, arm: e.type === 'maenak', ...z }); }
+    if (k === 'charge') { cast(0.75); warn(e, 0.75, { x: e.x, y: e.y, a, len: 460, w: e.r * 2 }); }
+    if (k === 'whip') { cast(0.9); warn(e, 0.85, { x: e.x, y: e.y, r: 250, ...z }); }
+    if (k === 'rain') { cast(0.9); for (let i = 0; i < (rage ? 9 : 6); i++) { const b = rand(6.28), q = i ? rand(70, 330) : 0; G.zones.push({ x: p.x + Math.cos(b) * q, y: p.y + Math.sin(b) * q, r: 72, time: 0.95 + i * 0.1, max: 0.95 + i * 0.1, ...z }); } }
+    if (k === 'spiral' || k === 'ring') warn(e, 0.6, { x: e.x, y: e.y, r: 110 });
+    return [0, 0];
+  }
+  const s = D.speed * (rage ? 1.35 : 1), go = d > 230 ? 1 : 0.2;
+  return [Math.cos(a) * s * go, Math.sin(a) * s * go];
+}
+// เดินวนรักษาระยะจากเป้าหมาย
+function orbit(e, a, d, near, far, side) {
+  const sp = e.def.speed, k = d > far ? 1 : d < near ? -0.8 : 0, o = k ? 0.3 : side;
+  const q = (e.seed > 50 ? 1 : -1) * o;
+  return [(Math.cos(a) * k - Math.sin(a) * q) * sp, (Math.sin(a) * k + Math.cos(a) * q) * sp];
+}
 function think(e, dt, p, d, a) {
   const sp = e.def.speed;
+  if (e.def.moves) return boss(e, dt, p, d, a);
   switch (e.type) {
+    case 'pob': {
+      if (e.act) {
+        e.act.t -= dt;
+        if (e.act.go) { if (e.act.t <= 0) { e.act = null; e.timer = rand(1.4, 2.4); } return [Math.cos(e.dir) * 430, Math.sin(e.dir) * 430]; }
+        if (e.act.t <= 0) { e.act = { t: 0.42, go: true }; e.dir = a; sfx('zombie', e); }
+        return [0, 0];
+      }
+      if ((e.timer -= dt) <= 0 && d < 280) e.act = { t: 0.4 };
+      return [Math.cos(a) * sp, Math.sin(a) * sp];
+    }
+    case 'dancer': {
+      if ((e.timer -= dt) <= 0 && d < 500) { e.timer = rand(2.4, 3.6); sfx('throw', e); for (let i = -1; i <= 1; i++) foeShot(e.x, e.y - 14, a + i * 0.24, 215, e.def.shot, { color: '#ff6fa5' }); }
+      return orbit(e, a, d, 190, 300, 1);
+    }
+    case 'nurse': {
+      if (e.act) { if ((e.act.t -= dt) <= 0) { e.act = null; e.timer = rand(2.2, 3.2); sfx('throw', e); foeShot(e.x, e.y - 8, Math.atan2(p.y - 4 - e.y, p.x - e.x), 330, e.def.shot, { color: '#b9e86a', slow: true, needle: true }); } return [0, 0]; }
+      if ((e.timer -= dt) <= 0 && d < 460) e.act = { t: 0.45 };
+      return d > 120 && d < 260 ? orbit(e, a, d, 0, 999, 0.8) : [Math.cos(a) * sp, Math.sin(a) * sp];
+    }
+    case 'crawler': { const z = d > 80 ? Math.sin(e.t * 7 + e.seed) * 0.6 : 0; return [Math.cos(a + z) * sp, Math.sin(a + z) * sp]; }
+    case 'clown': {
+      if ((e.timer -= dt) <= 0 && d < 440) {
+        e.timer = rand(2.6, 3.8); sfx('laugh', e); const x = p.x + rand(-40, 40), y = p.y + rand(-40, 40);
+        lob('bomb', e.x, e.y, x, y, 1.05, { foe: true, r: 88, dmg: e.def.shot }); G.zones.push({ x, y, r: 88, time: 1.05, max: 1.05 });
+      }
+      return orbit(e, a, d, 170, 300, 0.5);
+    }
+    case 'doll': { // ขยับเฉพาะตอนไม่โดนไฟฉายส่อง
+      const b = a + Math.PI - G.player.angle, seen = d < 560 && Math.abs(Math.atan2(Math.sin(b), Math.cos(b))) < 0.42;
+      if (e.froze && !seen) sfx('wood', e, 0.5); e.froze = seen;
+      return seen ? [0, 0] : [Math.cos(a) * sp, Math.sin(a) * sp];
+    }
+    case 'prai': {
+      if (e.act) { // กำลังจะโผล่
+        if ((e.act.t -= dt) <= 0) { e.act = null; e.under = false; e.timer = rand(3.5, 5); sfx('step_water', e, 3); sfx('scream', e); burst(e.x, e.y, 24, '#a01226', 260, 8); if (d < 74) hurtPlayer(e.def.dmg); }
+        return [0, 0];
+      }
+      e.timer -= dt;
+      if (!e.under) { if (e.timer <= 0 && d > 60) { e.under = true; e.timer = 5; burst(e.x, e.y, 14, '#7c1020', 150, 7); sfx('step_water', e, 2); } return [Math.cos(a) * sp, Math.sin(a) * sp]; }
+      if (d < 30 || e.timer <= 0) { e.act = { t: 0.95 }; warn(e, 0.95, { x: e.x, y: e.y, r: 74 }); return [0, 0]; }
+      return [Math.cos(a) * sp * 2.5, Math.sin(a) * sp * 2.5];
+    }
+    case 'krahang': {
+      if (e.act) {
+        e.act.t -= dt;
+        if (e.act.go) { if (e.act.t <= 0) { e.act = null; e.timer = rand(1.8, 3); } return [Math.cos(e.dir) * 640, Math.sin(e.dir) * 640]; }
+        if (e.act.t <= 0) { e.act = { t: 0.72, go: true }; sfx('dash', e); }
+        return [0, 0];
+      }
+      if ((e.timer -= dt) <= 0 && d < 430) { e.act = { t: 0.6 }; e.dir = a; warn(e, 0.6, { x: e.x, y: e.y, a, len: 440, w: 50 }); sfx('growl', e, 0.7); return [0, 0]; }
+      return orbit(e, a, d, 240, 340, 0.9);
+    }
     case 'phitakhon': return phitakhon(e, dt, p, d, a);
     case 'king': return king(e, dt, p, d, a);
     case 'kuman': { const z = d > 90 ? Math.sin(e.t * 5) * 0.9 : 0; return [Math.cos(a + z) * sp, Math.sin(a + z) * sp]; }
     case 'krasue': {
       if (e.act) {
-        if ((e.act.t -= dt) <= 0) { foeShot(e.x, e.y - 10, Math.atan2(p.y - 6 - e.y, p.x - e.x), 250, e.def.shot); sfx('fire'); e.act = null; e.timer = rand(2, 3); }
+        if ((e.act.t -= dt) <= 0) { foeShot(e.x, e.y - 10, Math.atan2(p.y - 6 - e.y, p.x - e.x), 250, e.def.shot); sfx('spit', e); e.act = null; e.timer = rand(2, 3); }
         return [0, 0];
       }
       if ((e.timer -= dt) <= 0 && d < 480) e.act = { t: 0.5, glow: true };
@@ -102,7 +199,7 @@ function think(e, dt, p, d, a) {
       if (e.act) {
         if ((e.act.t -= dt) <= 0) {
           const z = e.act.zone; e.act = null; e.timer = 1.2;
-          G.booms.push({ ...z, life: 0.35, max: 0.35, ring: true }); shake(10); sfx('boom');
+          G.booms.push({ ...z, life: 0.35, max: 0.35, ring: true }); shake(10); sfx('slam', z);
           if (dist(z, p) < z.r) hurtPlayer(e.def.dmg);
         }
         return [0, 0];
@@ -114,12 +211,18 @@ function think(e, dt, p, d, a) {
   }
 }
 export function updateEnemies(dt) {
-  const p = G.player;
+  const P = G.player, p = P.hide > 0 && P.decoy ? P.decoy : P; // ล่องหน: ผีไล่จุดที่เห็นเราครั้งสุดท้าย
+  if (G.freeze > 0) { G.enemies = G.enemies.filter(e => !e.dead); for (const e of G.enemies) e.flash = Math.max(0, e.flash - dt); return; }
   for (const e of [...G.enemies]) {
     if (e.dead) continue;
-    e.t += dt; e.born += dt; e.flash = Math.max(0, e.flash - dt); e.atk -= dt;
+    e.t += dt; e.born += dt; e.flash = Math.max(0, e.flash - dt); e.atk -= dt; e.root = Math.max(0, (e.root || 0) - dt);
+    if (e.burn > 0) { // ไฟลาม
+      e.burn -= dt; if (rand() < 0.35) G.parts.push({ x: e.x + rand(-1, 1) * e.r, y: e.y - rand(0.1, 0.9) * e.def.h, vx: rand(-20, 20), vy: -rand(50, 120), life: 0.45, max: 0.45, color: rand() < 0.5 ? '#ff7a1f' : '#ffc53d', size: rand(4, 8) });
+      if ((e.burnT = (e.burnT || 0) - dt) <= 0) { e.burnT = 0.3; hurtEnemy(e, 5 + e.maxHp * (e.def.boss ? 0 : 0.03)); if (e.dead) continue; }
+    }
     const d = dist(e, p), a = Math.atan2(p.y - e.y, p.x - e.x);
-    let [vx, vy] = think(e, dt, p, d, a);
+    let [vx, vy] = e.root > 0 ? [0, 0] : think(e, dt, p, d, a);
+    if (e.type === 'king' || e.def.floats) e.bump = null;
     if (e.bump) { // เดินชนของ ให้เลี้ยวอ้อม
       const v = Math.hypot(vx, vy), s = e.bump.x * vx + e.bump.y * vy >= 0 ? 1 : -1;
       vx = vx * 0.4 + e.bump.x * s * v; vy = vy * 0.4 + e.bump.y * s * v; e.bump = null;
@@ -137,17 +240,20 @@ export function updateEnemies(dt) {
     }
     // ถ้าติดซอกจนแทบไม่ขยับ 1 วินาที ให้ทะลุสิ่งกีดขวางชั่วคราว (เป็นผีนี่นา)
     e.slip = Math.max(0, (e.slip || 0) - dt);
-    if (!e.moving) e.stuckT = Math.max(0, (e.stuckT || 0) - dt * 0.2);
+    if (!e.moving || e.under) e.stuckT = Math.max(0, (e.stuckT || 0) - dt * 0.2);
     else if ((e.stuckT = (e.stuckT || 0) + dt) > 1) {
       if (e.mark && dist(e, e.mark) < 18 && d > e.r + 40) e.slip = 1.6;
       e.mark = { x: e.x, y: e.y }; e.stuckT = 0;
     }
-    if (!e.def.floats && !e.slip) collide(e, Math.min(e.r, 30));
+    if (!e.def.floats && !e.slip && !e.under) collide(e, Math.min(e.r, 30));
     bound(e, 20);
     // เปรตตีด้วยวงกระแทก ไม่ได้ทำดาเมจจากการสัมผัส
-    if (e.type !== 'pret' && e.atk <= 0 && dist(e, p) < e.r + p.r) { e.atk = 0.8; hurtPlayer(e.def.dmg); }
+    if (e.type !== 'pret' && !e.under && e.atk <= 0 && P.hide <= 0 && dist(e, P) < e.r + P.r) {
+      e.atk = 0.8; const was = P.hp; hurtPlayer(e.def.dmg);
+      if (e.type === 'pob' && P.hp < was) e.hp = Math.min(e.maxHp, e.hp + 25);
+    }
   }
   G.enemies = G.enemies.filter(e => !e.dead);
-  for (const z of G.zones) z.time -= dt;
+  for (const z of G.zones) if ((z.time -= dt) <= 0 && z.dmg) strike(z);
   G.zones = G.zones.filter(z => z.time > 0);
 }

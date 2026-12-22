@@ -17,7 +17,7 @@ function endStick(name) {
 }
 export function initInput(canvas) {
   const map = { Space: 'dash', KeyE: 'skill', KeyR: 'reload', Escape: 'pause', KeyP: 'pause',
-    Digit1: 'w0', Digit2: 'w1', Digit3: 'w2', Digit4: 'w3' };
+    Digit1: 'w0', Digit2: 'w1', Digit3: 'w2', Digit4: 'w3', Digit5: 'w4', Digit6: 'w5', Digit7: 'w6', Digit8: 'w7' };
   addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     initAudio();

@@ -1,7 +1,7 @@
 // สถานะกลางที่ทุกโมดูลใช้ร่วมกัน
 export const G = {
   mode: 'menu', // menu | play | shop | pause | over
-  t: 0, player: null, enemies: [], shots: [], foeShots: [], items: [], parts: [], texts: [],
+  t: 0, map: 'village', freeze: 0, black: 0, train: null, lobs: [], player: null, enemies: [], shots: [], foeShots: [], items: [], parts: [], texts: [],
   zones: [], booms: [], gibs: [], stains: [], lens: [], bolt: 0, cam: { x: 0, y: 0, zoom: 1, w: 0, h: 0 }, shake: 0, banner: null,
 };
 export const rand = (a = 1, b) => (b === undefined ? Math.random() * a : a + Math.random() * (b - a));
