@@ -148,3 +148,4 @@ If nothing is specified, the suggested option is used
 - On the new maps, the boss appears at half strength in wave 5 and full strength in wave 10
 - All synthesized sound was replaced with real recordings
 - Coins carry over between runs (`save.bank`) and unlock characters and weapons for good from the main menu. Prices are at the end of `src/config.js`
+- Every character has 3 skills (`src/skills.js`). Waves now hold `14 + 9 × wave` ghosts with up to 90 at once, but ghosts have 55% HP and bosses 85%

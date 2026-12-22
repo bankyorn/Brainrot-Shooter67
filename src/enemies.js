@@ -1,5 +1,5 @@
 import { tr } from './i18n.js';
-import { ENEMIES, hpScale, MAX_ALIVE } from './config.js';
+import { ENEMIES, hpScale, GHOST_HP, BOSS_HP, MAX_ALIVE } from './config.js';
 import { G, rand, dist, shake, burst, banner } from './state.js';
 import { collide, bound, spawnPoint } from './world.js';
 import { hurtPlayer } from './player.js';
@@ -7,7 +7,7 @@ import { foeShot, strike, lob, hurtEnemy } from './projectiles.js';
 import { sfx } from './audio.js';
 
 export function spawnEnemy(type, at, k = 1) {
-  const def = ENEMIES[type], p = at || spawnPoint(def.h), hp = def.hp * hpScale(G.wave) * k;
+  const def = ENEMIES[type], p = at || spawnPoint(def.h), hp = def.hp * hpScale(G.wave) * k * (def.boss ? BOSS_HP : GHOST_HP);
   const e = { type, def, x: p.x, y: p.y, r: def.r, hp, maxHp: hp, t: rand(10), kx: 0, ky: 0, flash: 0, atk: 0,
     face: 1, act: null, timer: rand(1.2, 2.5), summon: 6, phase: 1, hop: 0, seed: rand(100), born: 0 };
   G.enemies.push(e);

@@ -1,34 +1,34 @@
 // ค่าสมดุลทั้งหมดของเกมอยู่ในไฟล์นี้
 export const MAP = { w: 2400, h: 1800 };
 export const FINAL_WAVE = 10;
-export const MAX_ALIVE = 60;
+export const MAX_ALIVE = 90;
 export const GUN_Z = 34; // ความสูงของปืนเหนือพื้น
 
 export const HEROES = {
   tungtung: { bio: ['ท่อนไม้มีชีวิตที่ตื่นมาตีกลองปลุกคนกินข้าวก่อนฟ้าสาง คืนนี้ไม่มีใครตื่น มีแต่ผี', 'A living log who drums the village awake before dawn. Tonight nobody woke up. Only the ghosts did.'],
     name: 'Tung Tung Tung Sahur', sprite: 'player_tungtung', h: 98, hp: 100, speed: 215,
-    skill: ['ตุง ตุง ตุง!', 'TUNG TUNG TUNG!'], desc: ['ฟาดไม้ 3 จังหวะ กระแทกผีรอบตัว', 'Three bat slams that crush every ghost around you.'], cd: 12 },
+    skill: ['ตุง ตุง ตุง!', 'TUNG TUNG TUNG!'], desc: ['ฟาดไม้ 3 จังหวะ กระแทกผีรอบตัว', 'Three bat slams that crush every ghost around you.'], cd: 16 },
   tralalero: { bio: ['ฉลามใส่รองเท้าผ้าใบที่วิ่งเร็วกว่าความตาย เลือดน้อย แต่จับตัวไม่ทัน', 'A shark in sneakers who outruns death itself. Fragile, but good luck catching him.'],
     name: 'Tralalero Tralala', sprite: 'player_tralalero', h: 82, hp: 80, speed: 265,
-    skill: 'Sneaker Rush', desc: ['พุ่งชนทะลุฝูงผี ไม่โดนดาเมจ', 'Charge straight through the horde without taking damage.'], cd: 12, lock: ['ผ่าน wave 3 ที่หมู่บ้านผีดุ', 'Clear wave 3 in Haunted Village'] },
+    skill: 'Sneaker Rush', desc: ['พุ่งชนทะลุฝูงผี ไม่โดนดาเมจ', 'Charge straight through the horde without taking damage.'], cd: 16, lock: ['ผ่าน wave 3 ที่หมู่บ้านผีดุ', 'Clear wave 3 in Haunted Village'] },
   bombardiro: { bio: ['ครึ่งจระเข้ครึ่งเครื่องบินทิ้งระเบิด ช้าแต่อึด และไม่เคยถามก่อนทิ้ง', 'Half crocodile, half bomber. Slow, tough, and never asks before dropping.'],
     name: 'Bombardiro Crocodilo', sprite: 'player_bombardiro', h: 80, hp: 140, speed: 180,
-    skill: 'Air Strike', desc: ['ทิ้งระเบิดเป็นแนวยาว', 'Carpet-bomb a long line in front of you.'], cd: 12, lock: ['ผ่าน wave 5 ที่หมู่บ้านผีดุ', 'Clear wave 5 in Haunted Village'] },
+    skill: 'Air Strike', desc: ['ทิ้งระเบิดเป็นแนวยาว', 'Carpet-bomb a long line in front of you.'], cd: 16, lock: ['ผ่าน wave 5 ที่หมู่บ้านผีดุ', 'Clear wave 5 in Haunted Village'] },
   ballerina: { bio: ['นักบัลเลต์หัวถ้วยกาแฟที่เต้นอยู่บนเวทีร้าง ผู้ชมทุกคนตายไปนานแล้ว', 'A coffee-cup ballerina still dancing on an empty stage. Her audience died long ago.'],
     name: 'Ballerina Cappuccina', sprite: 'player_ballerina', h: 104, hp: 75, speed: 255,
-    skill: 'Danse Macabre', desc: ['หมุนตัวฟันผีรอบทิศ 2 วินาที เดินไปด้วยได้', 'Spin for 2 seconds and shred everything close to you.'], cd: 12, lock: ['ผ่าน wave 3 ที่ป่าช้าวัดร้าง', 'Clear wave 3 in Temple Graveyard'] },
+    skill: 'Danse Macabre', desc: ['หมุนตัวฟันผีรอบทิศ 2 วินาที เดินไปด้วยได้', 'Spin for 2 seconds and shred everything close to you.'], cd: 16, lock: ['ผ่าน wave 3 ที่ป่าช้าวัดร้าง', 'Clear wave 3 in Temple Graveyard'] },
   patapim: { bio: ['ครึ่งลิงครึ่งต้นไม้ รากของเขาหยั่งลงไปถึงหลุมศพทุกหลุม', 'Half monkey, half tree. His roots reach down into every grave.'],
     name: 'Brr Brr Patapim', sprite: 'player_patapim', h: 104, hp: 160, speed: 178,
-    skill: 'Root Trap', desc: ['รากไม้พุ่งตรึงผีทั้งจอ 3 วินาที', 'Roots burst up and pin every ghost on screen for 3 seconds.'], cd: 14, lock: ['ผ่าน wave 3 ที่โรงพยาบาลร้าง', 'Clear wave 3 in Dead Hospital'] },
+    skill: 'Root Trap', desc: ['รากไม้พุ่งตรึงผีทั้งจอ 3 วินาที', 'Roots burst up and pin every ghost on screen for 3 seconds.'], cd: 18, lock: ['ผ่าน wave 3 ที่โรงพยาบาลร้าง', 'Clear wave 3 in Dead Hospital'] },
   lirili: { bio: ['ช้างกระบองเพชรใส่รองเท้าแตะ เดินช้าเพราะเวลารอเขาอยู่', 'A cactus elephant in sandals. He walks slowly because time waits for him.'],
     name: 'Lirilì Larilà', sprite: 'player_lirili', h: 100, hp: 125, speed: 192,
-    skill: 'Time Stop', desc: ['หยุดเวลา 3 วินาที ผีและกระสุนค้างกลางอากาศ', 'Freeze ghosts and their bullets in place for 3 seconds.'], cd: 16, lock: ['ผ่าน wave 3 ที่งานวัดสยอง', 'Clear wave 3 in Midnight Carnival'] },
+    skill: 'Time Stop', desc: ['หยุดเวลา 3 วินาที ผีและกระสุนค้างกลางอากาศ', 'Freeze ghosts and their bullets in place for 3 seconds.'], cd: 20, lock: ['ผ่าน wave 3 ที่งานวัดสยอง', 'Clear wave 3 in Midnight Carnival'] },
   assassino: { bio: ['นินจาถ้วยกาแฟ ไม่มีใครเคยเห็นหน้า เพราะคนที่เห็นไม่รอด', 'A coffee-cup ninja. Nobody who saw his face lived to describe it.'],
     name: 'Cappuccino Assassino', sprite: 'player_assassino', h: 98, hp: 80, speed: 248,
-    skill: 'Shadow Step', desc: ['หายตัว 3 วินาที นัดถัดไปแรง 5 เท่า', 'Vanish for 3 seconds. Your next shot deals 5x damage.'], cd: 12, lock: ['ผ่าน wave 3 ที่บึงบัวเลือด', 'Clear wave 3 in Blood Lotus Swamp'] },
+    skill: 'Shadow Step', desc: ['หายตัว 3 วินาที นัดถัดไปแรง 5 เท่า', 'Vanish for 3 seconds. Your next shot deals 5x damage.'], cd: 16, lock: ['ผ่าน wave 3 ที่บึงบัวเลือด', 'Clear wave 3 in Blood Lotus Swamp'] },
   bananini: { bio: ['ลิงในเปลือกกล้วยที่ยิ้มตลอดเวลา แม้ตอนที่ไม่มีอะไรน่ายิ้มเลย', 'A chimp in a banana peel who never stops grinning, even when he should.'],
     name: 'Chimpanzini Bananini', sprite: 'player_bananini', h: 98, hp: 105, speed: 220,
-    skill: 'Banana Barrage', desc: ['ขว้างกล้วยระเบิด 10 ลูกรอบตัว', 'Hurl 10 exploding bananas around you.'], cd: 12, lock: ['ฆ่าผีสะสมครบ 100 ตัว', 'Kill 100 ghosts in total'] },
+    skill: 'Banana Barrage', desc: ['ขว้างกล้วยระเบิด 10 ลูกรอบตัว', 'Hurl 10 exploding bananas around you.'], cd: 16, lock: ['ฆ่าผีสะสมครบ 100 ตัว', 'Kill 100 ghosts in total'] },
 };
 
 export const WEAPONS = {
@@ -112,8 +112,9 @@ export const MAPS = {
     roster: { ghost: [1, 8], prai: [2, 4], krahang: [3, 4], krasue: [4, 3], dancer: [6, 2], pret: [7, 1] } },
 };
 
-export const waveCount = w => 8 + 5 * w;
+export const waveCount = w => 14 + 9 * w; // ผีเยอะ
 export const hpScale = w => 1 + 0.08 * (w - 1);
+export const GHOST_HP = 0.55, BOSS_HP = 0.85; // แต่ละตัวบางลง
 // wave 5 เจอบอสตัวแรก (แมปใหม่คือร่างที่ยังอ่อนกว่า) wave 10 เจอเต็มกำลัง
 export const bossFor = (w, map) => (w % 10 === 0 ? [MAPS[map].boss[1], 1] : w % 5 === 0 ? [MAPS[map].boss[0], MAPS[map].boss[0] === MAPS[map].boss[1] ? 0.5 : 1] : null);
 

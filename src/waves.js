@@ -30,7 +30,7 @@ export function updateWave(dt) {
       const type = pick(), n = Math.min(G.left, MAX_ALIVE - G.enemies.length, ENEMIES[type].pack || 1);
       const e = spawnEnemy(type); G.left--;
       for (let i = 1; i < n; i++) { spawnEnemy(type, { x: e.x + i * 30, y: e.y + 10 }); G.left--; }
-      G.spawnT = (G.boss && !G.boss.dead ? 2.8 : Math.max(0.22, 1.05 - G.wave * 0.07)) * rand(0.6, 1.3);
+      G.spawnT = (G.boss && !G.boss.dead ? 1.9 : Math.max(0.14, 0.62 - G.wave * 0.05)) * rand(0.6, 1.3);
     }
   }
   if (!G.left && !G.bossPending && !G.enemies.length) {

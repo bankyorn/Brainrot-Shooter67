@@ -46,7 +46,7 @@ function updateLobs(dt) {
     if ((l.t += dt) < l.T) continue;
     l.dead = true;
     if (l.foe) strike({ x: l.x1, y: l.y1, r: l.r, dmg: l.dmg, all: true });
-    else explode(l.x1, l.y1, l.r, l.dmg);
+    else { explode(l.x1, l.y1, l.r, l.dmg); if (l.burn) for (const e of G.enemies) if (Math.hypot(e.x - l.x1, e.y - l.y1) < l.r + e.r) e.burn = l.burn; }
   }
   G.lobs = G.lobs.filter(l => !l.dead);
 }
@@ -54,7 +54,7 @@ function updateLobs(dt) {
 const hits = (s, e) => {
   if (e.under) return false;
   const y = s.y - s.z;
-  return Math.abs(s.x - e.x) < e.r + 4 + (s.flame ? 12 : 0) && y < e.y + 6 && y > e.y - e.def.h;
+  return Math.abs(s.x - e.x) < e.r + 4 + (s.flame ? 12 : s.wide || 0) && y < e.y + 6 && y > e.y - e.def.h;
 };
 export function foeShot(x, y, a, speed, dmg, o = {}) {
   G.foeShots.push({ x, y, z: 34, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, dmg, life: 6, r: 9, color: '#ff8b3d', ...o });
@@ -63,6 +63,12 @@ export function updateShots(dt) {
   updateLobs(dt);
   for (const s of G.shots) {
     s.life -= dt;
+    if (s.boom && s.life < s.boom) { // บูมเมอแรงวกกลับ โดนซ้ำได้อีกรอบ
+      if (!s.back) { s.back = true; s.seen = null; }
+      const p = G.player, a = Math.atan2(p.y - s.y, p.x - s.x); s.vx = Math.cos(a) * 820; s.vy = Math.sin(a) * 820; s.a = a;
+      if (dist(s, p) < 40) s.life = 0;
+    }
+    const wall = !s.through && blocked(s.x, s.y);
     // แบ่งก้าวย่อย กระสุนเร็วจะไม่ทะลุผีตัวเล็ก
     for (let i = 0; i < 2 && !s.dead; i++) {
       s.x += s.vx * dt / 2; s.y += s.vy * dt / 2;
@@ -71,9 +77,9 @@ export function updateShots(dt) {
       if (hit && s.pierce) { // ทะลุตัวไปโดนตัวถัดไป
         (s.seen ??= new Set()).add(hit); hurtEnemy(hit, s.dmg, Math.cos(s.a) * s.knock, Math.sin(s.a) * s.knock);
         if (s.flame) hit.burn = 2.6;
-        if (s.life > 0 && !outside(s) && !blocked(s.x, s.y)) continue;
+        if (s.life > 0 && !outside(s) && !wall) continue;
       }
-      if (!hit && !blocked(s.x, s.y) && !outside(s) && s.life > 0) continue;
+      if (!hit && (s.through || !blocked(s.x, s.y)) && !outside(s) && s.life > 0) continue;
       s.dead = true;
       if (s.blast) explode(s.x, hit ? hit.y : s.y, s.blast, s.dmg);
       else if (hit && !s.pierce) { hurtEnemy(hit, s.dmg, Math.cos(s.a) * s.knock, Math.sin(s.a) * s.knock); }

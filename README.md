@@ -13,7 +13,7 @@
 A dark, bloody top-down ghost shooter that runs in the browser, starring Tung Tung Tung Sahur and other brainrot characters against Thai ghosts.
 
 - 5 maps, each with its own ghosts, boss and hazard
-- 8 heroes with unique skills, and 8 weapons
+- 8 heroes with 3 skills each, and 8 weapons
 - 13 ghost types and 6 bosses
 - 10 waves per map, plus Endless mode
 - Coins carry over between runs and unlock heroes and weapons for good
@@ -32,9 +32,9 @@ Then open http://localhost:8000. Opening `index.html` directly will not work; th
 | | Desktop | Mobile |
 |---|---|---|
 | Move | WASD / arrow keys | Drag the left side |
-| Aim and fire | Mouse | Drag the right side |
+| Aim and fire | Mouse | Hold the fist button to auto-aim, or drag to aim |
 | Dash | Space | Dash button |
-| Skill | E / right click | Skill button |
+| Skill 1 / 2 / ultimate | Q / E / F (or right click) | Skill buttons |
 | Switch weapon | 1-8 / mouse wheel | Tap the weapon |
 | Reload | R | Automatic |
 | Pause | Esc | Pause button |
@@ -66,7 +66,7 @@ Sounds are real recordings under CC0 and CC-BY licenses. See [`assets/sfx/CREDIT
 เกมยิงผีมุมมองด้านบน โทนมืด เลือดสาด เล่นในเบราว์เซอร์ นำโดย Tung Tung Tung Sahur และผองเพื่อน brainrot ปะทะผีไทย
 
 - 5 แมป แต่ละแมปมีผี บอส และอันตรายของตัวเอง
-- 8 ตัวละครที่มีสกิลต่างกัน และ 8 อาวุธ
+- 8 ตัวละคร ตัวละ 3 สกิล และ 8 อาวุธ
 - ผี 13 ชนิด และบอส 6 ตัว
 - แมปละ 10 wave และมีโหมด Endless
 - เหรียญสะสมข้ามรอบ ใช้ปลดล็อกตัวละครและอาวุธถาวร
@@ -85,9 +85,9 @@ python3 -m http.server 8000
 | | คอมพิวเตอร์ | มือถือ |
 |---|---|---|
 | เดิน | WASD / ลูกศร | ลากซีกซ้ายของจอ |
-| เล็งและยิง | เมาส์ | ลากซีกขวาของจอ |
+| เล็งและยิง | เมาส์ | กดปุ่มหมัดค้างให้เล็งเอง หรือลากเพื่อเล็ง |
 | พุ่งหลบ | Space | ปุ่มพุ่ง |
-| สกิล | E / คลิกขวา | ปุ่มสกิล |
+| สกิล 1 / 2 / ท่าไม้ตาย | Q / E / F (หรือคลิกขวา) | ปุ่มสกิล |
 | เปลี่ยนปืน | 1-8 / ล้อเมาส์ | แตะรูปปืน |
 | รีโหลด | R | อัตโนมัติ |
 | หยุดเกม | Esc | ปุ่มหยุด |

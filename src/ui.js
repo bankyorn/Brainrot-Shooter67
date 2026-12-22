@@ -2,8 +2,9 @@ import { HERO_PRICE, ownPrice, HEROES, ENEMIES, MAPS, levelInfo, WEAPONS, WEAPON
 import { G } from './state.js';
 import { tr, setLang } from './i18n.js';
 import { save, store, unlock } from './save.js';
+import { KIT, skillCooldown } from './skills.js';
 import { press } from './input.js';
-import { giveWeapon, refillAmmo, skillCooldown } from './player.js';
+import { giveWeapon, refillAmmo } from './player.js';
 import { sfx } from './audio.js';
 
 const $ = id => document.getElementById(id);
@@ -83,11 +84,10 @@ function info(k, d, open) {
     <div class="title"><div class="level"><b><em>${lv}</em></b><span>${tr(['เลเวล', 'Level'])}</span></div><div><small>${tr(['ผู้ล่าผี', 'Ghost hunter'])}</small><h2>${d.name}</h2></div></div>
     ${wallet(k)}
     <div class="xp"><span>XP</span><span>${xp.toLocaleString()} / ${need.toLocaleString()}</span><i style="--v:${xp / need}"></i></div>
-    <p>${tr(d.bio)}</p>
     ${stat('HP', d.hp, 150)}${stat(tr(['ความเร็ว', 'Speed']), d.speed, 280)}
     <h3>${tr(['สกิลประจำตัว', 'Skill & ability'])}</h3>
-    <div class="skill"><div class="sigil">${SIGIL[k]}</div><div><strong>${tr(d.skill)}</strong><small>${tr(['คูลดาวน์ ', 'Cooldown '])}${d.cd}s</small></div></div>
-    <p>${tr(d.desc)}</p>
+    ${KIT[k].map((s, i) => `<div class="skill kit"><div class="sigil">${skillIcon(k, i)}</div><div><strong>${tr(s.name)}</strong><small>${s.cd}s</small><p>${tr(s.desc)}</p></div></div>`).join('')}
+    <p>${tr(d.bio)}</p>
     ${open ? '' : `<p class="need">${LOCK} ${tr(['หรือปลดล็อกฟรี: ', 'Or free: '])}${tr(d.lock)}</p>`}
     ${save.best ? `<p class="best">${tr(['สถิติ ', 'Best '])}${save.best.toLocaleString()} · wave ${save.bestWave}</p>` : ''}`;
   if (tab === 'maps') { const b = ENEMIES[d.boss[1]], done = save.cleared[k] || 0, met = !!save.seen[d.boss[1]]; return `
@@ -120,6 +120,7 @@ const SIGIL = {
   assassino: ico('<path d="m24 3 5 16 16 5-16 5-5 16-5-16-16-5 16-5Z"/>'),
   bananini: ico('<path d="M34 4c10 20-6 38-28 36l-1-5C20 34 29 22 29 5Z"/>'),
 };
+const skillIcon = (k, i) => i === 2 ? SIGIL[k] : ico(KIT[k][i].icon);
 function draw() {
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.act === 'tab:' + tab));
   $('menu').dataset.tab = tab; $('endless').hidden = !save.endless;
@@ -132,8 +133,8 @@ function draw() {
     el.innerHTML = `<div class="settings"><section><h2>${tr(['ตั้งค่า', 'Settings'])}</h2>${row('sound', tr(['เสียง', 'Sound']), save.sound)}${row('shake', tr(['จอสั่น', 'Screen shake']), save.shake)}
       <button class="set" data-act="lang"><span>ภาษา / Language</span><b>${tr(['ไทย', 'English'])}</b></button></section>
       <section><h2>${tr(['วิธีเล่น', 'Controls'])}</h2><dl class="keys-list">${document.body.classList.contains('touch')
-        ? key(tr(['ลากซีกซ้าย', 'Drag left side']), tr(['เดิน', 'Move'])) + key(tr(['ลากซีกขวา', 'Drag right side']), tr(['เล็งและยิง', 'Aim and fire'])) + key(tr(['แตะรูปปืน', 'Tap a weapon']), tr(['เปลี่ยนปืน', 'Switch']))
-        : key('WASD', tr(['เดิน', 'Move'])) + key(tr(['เมาส์', 'Mouse']), tr(['เล็งและยิง', 'Aim and fire'])) + key('Space', tr(['พุ่งหลบ', 'Dash'])) + key(tr(['E / คลิกขวา', 'E / Right click']), tr(['สกิล', 'Skill'])) + key('1-8', tr(['เปลี่ยนปืน', 'Switch weapon'])) + key('R', tr(['รีโหลด', 'Reload'])) + key('Esc', tr(['หยุดเกม', 'Pause']))}</dl></section></div>`;
+        ? key(tr(['ลากซีกซ้าย', 'Drag left side']), tr(['เดิน', 'Move'])) + key(tr(['ลากซีกขวา', 'Drag right side']), tr(['เล็งและยิง', 'Aim and fire'])) + key(tr(['กดปุ่มหมัดค้าง', 'Hold the fist']), tr(['ยิงผีใกล้สุด', 'Auto-aim fire'])) + key(tr(['แตะรูปปืน', 'Tap a weapon']), tr(['เปลี่ยนปืน', 'Switch']))
+        : key('WASD', tr(['เดิน', 'Move'])) + key(tr(['เมาส์', 'Mouse']), tr(['เล็งและยิง', 'Aim and fire'])) + key('Space', tr(['พุ่งหลบ', 'Dash'])) + key('Q · E · F', tr(['สกิล 1 · 2 · ท่าไม้ตาย', 'Skill 1 · 2 · ultimate'])) + key('1-8', tr(['เปลี่ยนปืน', 'Switch weapon'])) + key('R', tr(['รีโหลด', 'Reload'])) + key('Esc', tr(['หยุดเกม', 'Pause']))}</dl></section></div>`;
     // เครดิตเสียงตามสัญญาอนุญาต CC-BY
     el.insertAdjacentHTML('beforeend', `<details class="credits"><summary>${tr(['เครดิตเสียง', 'Sound credits'])}</summary><p>${tr(['เสียงอัดจริงจากชุดเสียงของเกม C-Dogs SDL นำมาผสมและปรับแต่ง', 'Real recordings from the C-Dogs SDL sound set, mixed and edited.'])}<br>CC-BY 3.0 / 4.0: Michel Baradari, OnlyTheGhosts, RSilveira_88, Autistic Lucario, Snapper4298, kantouth, spookymodem, Blender Foundation, morganpurkis, toxicwafflezz, CGEffex, kMoon, juskiddink, swuing, ceberation, EminYILDIRIM, Eelke<br>${tr(['เพลง', 'Music'])}: The 9th Circle, Joth (CC0)</p></details>`);
     return;
@@ -186,6 +187,11 @@ export function result(win, notes) {
   $('over-notes').textContent = notes.join(' · ');
   $('continue').hidden = !win; show('over');
 }
+function cooldown(q, left, max, num = true) {
+  const b = cache[q] ??= document.querySelector(q), t = left > 0 && num ? String(Math.ceil(left)) : '';
+  b.style.setProperty('--cd', left / max); b.classList.toggle('ready', left <= 0);
+  if (b.num !== t) { b.num = t; b.querySelector('em').textContent = t; }
+}
 export function hud() {
   const p = G.player, w = WEAPONS[p.weapon], a = p.ammo[p.weapon];
   width('hp-fill', p.hp / p.maxHp); set('hp-text', `${Math.ceil(p.hp)} / ${p.maxHp}`);
@@ -193,9 +199,10 @@ export function hud() {
   set('remain', `${tr(['ผีเหลือ', 'Ghosts left'])} ${G.left + G.enemies.length + (G.bossPending ? 1 : 0)}`);
   set('ammo', p.reload > 0 ? tr(['รีโหลด...', 'Reloading...']) : `${a.mag} / ${a.reserve === Infinity ? '∞' : a.reserve}`); set('gun', tr(w.name));
   $('weapons').querySelectorAll('.slot').forEach(b => { b.hidden = !p.ammo[b.dataset.w]; b.classList.toggle('sel', b.dataset.w === p.weapon); });
-  const cd = p.skillCd / skillCooldown(p);
-  document.querySelectorAll('.cd-skill').forEach(b => { b.style.setProperty('--cd', cd); b.classList.toggle('ready', cd <= 0); });
-  document.querySelectorAll('.cd-dash').forEach(b => { b.style.setProperty('--cd', p.dashCd / 1.6); b.classList.toggle('ready', p.dashCd <= 0); });
+  const id = p.key + save.lang;
+  if (cache.kit !== id) { cache.kit = id; KIT[p.key].forEach((s, i) => { const b = document.querySelector('.s' + i); b.querySelector('.ic').innerHTML = skillIcon(p.key, i); b.querySelector('small').textContent = tr(s.name); }); }
+  for (let i = 0; i < 3; i++) cooldown('.s' + i, p.cds[i], skillCooldown(p, i));
+  cooldown('.sk.dash', p.dashCd, 1.6, false);
   const on = G.combo > 1; $('combo').hidden = !on;
   if (on) { set('combo-n', G.combo); set('combo-x', `×${Math.min(COMBO.maxMult, 1 + Math.floor(G.combo / COMBO.step))}`); width('combo-fill', G.comboT / COMBO.window); }
   const six = p.six7 > 0 ? `67! ${tr(['ดาเมจ', 'Damage'])} ×2 (${p.six7.toFixed(1)})` : '', rap = p.rapid > 0 ? `⚡ ${tr(['ยิงรัว', 'Rapid fire'])} (${p.rapid.toFixed(0)})` : '';
