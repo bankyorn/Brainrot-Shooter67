@@ -25,7 +25,7 @@
 | **Lirilì Larilà** | ช้า สมดุล | **Time Stop** หยุดเวลา 3 วินาที |
 | **Cappuccino Assassino** | เร็ว ดาเมจสูง | **Shadow Step** หายตัว ตีครั้งถัดไปแรง 5 เท่า |
 | **Chimpanzini Bananini** | กลาง | **Banana Barrage** โยนเปลือกกล้วยระเบิดรอบตัว |
-| **La Vaca Saturno Saturnita** | อึดที่สุด | **Saturn Ring** วงแหวนหมุนรอบตัว กันกระสุนและบดผี |
+| **Agente Mezzanotte** (สายลับเที่ยงคืน) | แม่นปืน สมดุลทุกด้าน | **Midnight Seal** ปายันต์รอบตัว ตรึงผีให้หยุดนิ่ง แล้วระเบิดพร้อมกัน |
 
 ### อาวุธใหม่ 4 ชิ้น
 
@@ -543,20 +543,20 @@ Dramatic character portrait for a dark game character select screen, a ninja ass
 Dramatic character portrait for a dark game character select screen, a chimpanzee whose body is a peeled banana, yellow banana peel hanging like a coat, mischievous grin, waist-up, facing slightly right, looking at the viewer, highly detailed cartoon horror rendering, dark outline, strong blood-red rim light from behind, deep black shadows, dark red paint splatters, isolated on a solid flat pure magenta #FF00FF background, no text, no logo, no watermark, no magenta or pink on the subject
 ```
 
-### 58. La Vaca Saturno Saturnita (ตัวในเกม)
+### 58. Agente Mezzanotte (ตัวในเกม)
 
-ชื่อไฟล์: `player_vaca.png` | สัดส่วน: 1:1
+ชื่อไฟล์: `player_mezzanotte.png` | สัดส่วน: 1:1
 
 ```text
-2D cartoon horror game sprite, thick clean dark outline, cel shading with deep shadows, dark moody desaturated colors with blood red accents, creepy and beautiful, high three-quarter top-down camera angle (about 45 degrees from above), full body, facing right, single character, centered with empty margin on all sides, empty hands, no weapon, slightly worn and stained with dark red paint splatters, a cow whose body is the planet Saturn with a big glowing ring around its waist, two strong human-like legs, worn boots, isolated on a solid flat pure magenta #FF00FF background, no shadow, no ground, no text, no logo, no watermark, no magenta or pink on the subject
+2D cartoon horror game sprite, thick clean dark outline, cel shading with deep shadows, dark moody desaturated colors with blood red accents, creepy and beautiful, high three-quarter top-down camera angle (about 45 degrees from above), full body, facing right, single character, centered with empty margin on all sides, empty hands, no weapon, slightly worn and stained with dark red paint splatters, an original adult male ghost-hunting agent, short curly black hair, trimmed beard, a scar across the nose, one glowing amber glass eye, long dark olive raincoat with a high collar, a bandolier of yellow paper talismans across the chest, red sacred threads wrapped around both forearms, heavy muddy boots, isolated on a solid flat pure magenta #FF00FF background, no shadow, no ground, no text, no logo, no watermark, no magenta or pink on the subject
 ```
 
-### 59. La Vaca Saturno Saturnita (ภาพใหญ่)
+### 59. Agente Mezzanotte (ภาพใหญ่)
 
-ชื่อไฟล์: `player_vaca_portrait.png` | สัดส่วน: 3:4
+ชื่อไฟล์: `player_mezzanotte_portrait.png` | สัดส่วน: 3:4
 
 ```text
-Dramatic character portrait for a dark game character select screen, a cow whose body is the planet Saturn with a big glowing ring around its waist, two strong human-like legs, worn boots, waist-up, facing slightly right, looking at the viewer, highly detailed cartoon horror rendering, dark outline, strong blood-red rim light from behind, deep black shadows, dark red paint splatters, isolated on a solid flat pure magenta #FF00FF background, no text, no logo, no watermark, no magenta or pink on the subject
+Dramatic character portrait for a dark game character select screen, an original adult male ghost-hunting agent, short curly black hair, trimmed beard, a scar across the nose, one glowing amber glass eye, long dark olive raincoat with a high collar, a bandolier of yellow paper talismans across the chest, red sacred threads wrapped around both forearms, heavy muddy boots, waist-up, facing slightly right, looking at the viewer, highly detailed cartoon horror rendering, dark outline, strong blood-red rim light from behind, deep black shadows, dark red paint splatters, isolated on a solid flat pure magenta #FF00FF background, no text, no logo, no watermark, no magenta or pink on the subject
 ```
 
 ## ชุด G: อาวุธใหม่
