@@ -58,7 +58,6 @@ Then open http://localhost:8000. Opening `index.html` directly will not work; th
 | `assets/` | Images, fonts and sounds used by the game |
 | `art_raw/`, `tools/` | Original art, and the scripts that build `assets/` |
 | [`PLAN.en.md`](PLAN.en.md) | Game plan |
-| [`ART_PROMPTS.en.md`](ART_PROMPTS.en.md), [`ART_PROMPTS_2.en.md`](ART_PROMPTS_2.en.md) | Image prompts |
 
 Sounds are real recordings under CC0 and CC-BY licenses. See [`assets/sfx/CREDITS.md`](assets/sfx/CREDITS.md).
 
@@ -112,6 +111,5 @@ python3 -m http.server 8000
 | `assets/` | ภาพ ฟอนต์ และเสียงที่เกมใช้ |
 | `art_raw/`, `tools/` | ภาพต้นฉบับ และสคริปต์สร้างไฟล์ใน `assets/` |
 | [`PLAN.md`](PLAN.md) | แผนเกม |
-| [`ART_PROMPTS.md`](ART_PROMPTS.md), [`ART_PROMPTS_2.md`](ART_PROMPTS_2.md) | prompt รูป |
 
 เสียงเป็นไฟล์อัดจริง สัญญาอนุญาต CC0 และ CC-BY ดูรายชื่อผู้สร้างที่ [`assets/sfx/CREDITS.md`](assets/sfx/CREDITS.md)

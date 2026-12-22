@@ -86,7 +86,7 @@ Every heavy attack has a warning first, so the player has time to dodge.
 
 ## 8. Art and sound
 
-- Uses images generated from [ART_PROMPTS.en.md](ART_PROMPTS.en.md), in a thick-outlined cartoon style, stored in `assets/`. Walking and effects are done in code, and any missing image is drawn in code for now
+- Uses AI-generated images made for this game, in a thick-outlined cartoon style, stored in `assets/`. Walking and effects are done in code, and any missing image is drawn in code for now
 - Gun sounds, ghost sounds and the "tung tung tung" beat are synthesized with Web Audio
 - No meme images or audio clips from the internet, to avoid copyright problems. Before selling the game, check the rights to the character names
 
@@ -129,7 +129,7 @@ src/
 | **4. Extras** | 2 more characters, mobile sticks, Endless, saving | Playable on mobile, and unlocks survive a restart |
 | **5. Polish** | Balance, bug fixes, browser testing, GitHub Pages preparation | Every screen is tested, with no console errors |
 
-**Next proposal:** 4 new maps and new characters. See [ART_PROMPTS_2.en.md](ART_PROMPTS_2.en.md)
+**Next proposal:** 4 new maps and new characters (done, see section 12)
 
 **Not in the first version:** multiplayer, online leaderboards, accounts, multiple maps
 
