@@ -14,7 +14,28 @@ const EYES = { ghost: [0.53, 0.685, 0.22, '#ff1f3d'], kuman: [0.43, 0.725, 0.35,
   pob: [0.596, 0.685, 0.153, '#ff1f1f'], dancer: [0.449, 0.522, 0.266, '#ffffff'], maenak: [0.53, 0.571, 0.112, '#ff2038'], crawler: [0.714, 0.714, 0.19, '#ffc53d'], surgeon: [0.624, 0.693, 0.206, '#ff2a1f'],
   clown: [0.471, 0.578, 0.228, '#ff5a4a'], doll: [0.536, 0.685, 0.345, '#e8e0ff'], ringmaster: [0.481, 0.541, 0.177, '#ff2a1f'], prai: [0.564, 0.655, 0.158, '#8ff5ff'], krahang: [0.615, 0.658, 0.138, '#ffae1f'], naga: [0.733, 0.817, 0.256, '#ff2a1f'] };
 let cv, ctx, ground, dark, dctx, light, dpr = 1, gore, gctx, fog, vign;
+const NIGHT = { village: 0.76, graveyard: 0.82, hospital: 0.55, carnival: 0.76, swamp: 0.76 }; // น้ำหนักความมืดของแต่ละแมป
 const splats = [], heroArt = {};
+let scale = 1, res = 1, red; // scale = พิกเซลจอต่อหน่วยโลก, res = ความละเอียดที่ลดลงอัตโนมัติเมื่อเครื่องช้า
+let baked = new WeakMap(), dots = {}, words = new Map();
+// ย่อภาพไว้ล่วงหน้าให้พอดีขนาดบนจอ ไม่ต้องย่อภาพใหญ่ใหม่ทุกเฟรม
+function bake(src, h) {
+  let m = baked.get(src); if (!m) baked.set(src, m = new Map());
+  let c = m.get(h);
+  if (!c) {
+    const H = Math.ceil(h * scale);
+    if (H >= src.height) c = src;
+    else { c = make(Math.max(1, Math.round(src.width * H / src.height)), H); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, H); }
+    m.set(h, c);
+  }
+  return c;
+}
+// วงกลมสีเดียววาดครั้งเดียวแล้วใช้ซ้ำ
+function dot(color) {
+  let c = dots[color];
+  if (!c) { c = dots[color] = make(48, 48); const x = c.getContext('2d'); x.fillStyle = color; x.beginPath(); x.arc(24, 24, 23, 0, 7); x.fill(); }
+  return c;
+}
 const make = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 
 export async function loadArt(canvas) {
@@ -99,14 +120,18 @@ function soak() {
   G.stains.length = 0;
 }
 function drawGib(q) {
-  const i = img[q.sprite], w = q.uw * i.width, h = q.vh * i.height, k = q.h / h;
+  const i = img[q.sprite], w = q.uw * i.width, h = q.vh * i.height, k = q.h / h, R = Math.max(w, h) * k * 0.56 + 3;
+  if (!q.c) q.c = cutGib(q, i, w, h, k, R);
   if (q.z > 3) shadow(q.x, q.y, 9, 0.3);
-  ctx.save(); ctx.globalAlpha = Math.min(1, q.life); ctx.translate(q.x, q.y - q.z - 5); ctx.rotate(q.rot); ctx.scale(q.face, 1);
+  ctx.save(); ctx.globalAlpha = Math.min(1, q.life); ctx.translate(q.x, q.y - q.z - 5); ctx.rotate(q.rot); ctx.scale(q.face, 1); ctx.drawImage(q.c, -R, -R, R * 2, R * 2); ctx.restore();
+}
+function cutGib(q, i, w, h, k, R) {
+  const c = make(Math.ceil(R * 2 * scale), Math.ceil(R * 2 * scale)), ctx = c.getContext('2d'); ctx.scale(c.width / R / 2, c.width / R / 2); ctx.translate(R, R);
   // ตัดเป็นก้อนขอบขรุขระ แล้วให้รอยแผลเป็นสีเลือด
   const W = w * k / 2, H = h * k / 2; ctx.beginPath();
   for (let n = 0; n < 9; n++) { const a = n / 9 * 6.283, m = 0.78 + 0.3 * Math.abs(Math.sin(n * 2.4 + q.u * 9 + q.v * 5)); ctx.lineTo(Math.cos(a) * W * m, Math.sin(a) * H * m); }
   ctx.closePath(); ctx.fillStyle = '#8f061b'; ctx.fill(); ctx.strokeStyle = '#4d000c'; ctx.lineWidth = 3; ctx.stroke(); ctx.clip();
-  ctx.drawImage(i, q.u * i.width, q.v * i.height, w, h, -W, -H, W * 2, H * 2); ctx.restore();
+  ctx.drawImage(i, q.u * i.width, q.v * i.height, w, h, -W, -H, W * 2, H * 2); return c;
 }
 function buildGround(map) {
   // ปูพื้นซ้ำ แล้วแปะชิ้นเดิมแบบหมุนสุ่มขอบฟุ้งทับ เพื่อกลบลายซ้ำ
@@ -137,20 +162,22 @@ function buildGround(map) {
   }
   x.globalCompositeOperation = 'multiply'; x.fillStyle = M.tint; x.fillRect(0, 0, MAP.w, MAP.h);
 }
-export function resizeCanvas(w, h) {
-  dpr = Math.min(devicePixelRatio || 1, 2);
+export function resizeCanvas(w, h, k = 1) {
+  res = k; dpr = Math.max(Math.min(1, devicePixelRatio || 1), Math.min(devicePixelRatio || 1, 2) * res); baked = new WeakMap(); words.clear();
   cv.width = w * dpr; cv.height = h * dpr;
   vign = make(Math.ceil(w / 4), Math.ceil(h / 4));
   const x = vign.getContext('2d'), a = vign.width, b = vign.height, g = x.createRadialGradient(a / 2, b / 2, Math.min(a, b) * 0.35, a / 2, b / 2, Math.hypot(a, b) * 0.55);
   g.addColorStop(0, 'rgba(10,0,6,0)'); g.addColorStop(1, 'rgba(10,0,6,.8)'); x.fillStyle = g; x.fillRect(0, 0, a, b);
+  red = make(a, b); const y = red.getContext('2d'), v = y.createRadialGradient(a / 2, b / 2, Math.min(a, b) * 0.35, a / 2, b / 2, Math.max(a, b) * 0.65);
+  v.addColorStop(0, 'rgba(200,0,20,0)'); v.addColorStop(1, 'rgb(200,0,20)'); y.fillStyle = v; y.fillRect(0, 0, a, b);
   dark.width = Math.ceil(w / 4); dark.height = Math.ceil(h / 4);
 }
-function shadow(x, y, r, a = 0.35) { ctx.fillStyle = `rgba(0,0,0,${a})`; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.38, 0, 0, 7); ctx.fill(); }
+function shadow(x, y, r, a = 0.35) { const o = ctx.globalAlpha; ctx.globalAlpha = o * a; ctx.drawImage(dot('#000'), x - r, y - r * 0.38, r * 2, r * 0.76); ctx.globalAlpha = o; }
 function sprite(name, x, y, h, { face = 1, rot = 0, sx = 1, sy = 1, flash = false, alpha = 1 } = {}) {
   const i = img[name], w = i.width * h / i.height;
   ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y); ctx.rotate(rot); ctx.scale(face * sx, sy);
-  ctx.drawImage(i, -w / 2, -h, w, h);
-  if (flash) { ctx.globalAlpha *= 0.75; ctx.drawImage(white[name], -w / 2, -h, w, h); }
+  ctx.drawImage(bake(i, h), -w / 2, -h, w, h);
+  if (flash) { ctx.globalAlpha *= 0.75; ctx.drawImage(bake(white[name], h), -w / 2, -h, w, h); }
   ctx.restore();
 }
 function drawEnemy(e) {
@@ -189,7 +216,7 @@ function drawPlayer(p) {
     if (gun.melee || gun.flame) ctx.translate(rand(-1, 1) * (p.revving > 0 ? 2.4 : 0.7), rand(-1, 1) * (p.revving > 0 ? 2 : 0.5));
     const i = img[gun.sprite], h = gun.w * i.height / i.width;
     ctx.rotate(p.angle + (p.reload > 0 ? face * Math.sin(p.reload / gun.reload * Math.PI) * 0.9 : 0)); ctx.scale(1, face);
-    ctx.drawImage(i, gun.w * -0.12 + 10 - p.recoil * 9, -h * 0.4, gun.w, h);
+    ctx.drawImage(bake(i, h), gun.w * -0.12 + 10 - p.recoil * 9, -h * 0.4, gun.w, h);
     if (p.flash > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = '#ffd76a'; const m = gun.w * 0.88 + 10; ctx.beginPath(); ctx.moveTo(m, -9); ctx.lineTo(m + rand(24, 38), 0); ctx.lineTo(m, 7); ctx.fill(); }
   } else if (p.spin <= 0) {
     const i = img.weapon_bat, w = 105, h = w * i.height / i.width;
@@ -245,19 +272,31 @@ function drawZone(z) {
   else { ctx.beginPath(); ctx.arc(0, 0, z.r, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, z.r * k, 0, 7); ctx.fill(); }
   ctx.restore();
 }
-function glow(x, y, r, color) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
-function text(s, x, y, size, color, w = 5) {
+function glow(x, y, r, color) {
+  if (r < 24) { ctx.drawImage(dot(color), x - r, y - r, r * 2, r * 2); return; }
+  ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+function text(s, x, y, size, color, w = 5, k = scale) { // เก็บภาพข้อความไว้ใช้ซ้ำ
+  const id = [s, size, color, w, k].join('|'); let c = words.get(id);
+  if (!c) {
+    if (words.size > 160) words.clear();
+    ctx.font = `700 ${size}px Mali, system-ui, sans-serif`;
+    c = make(Math.ceil((ctx.measureText(s).width + w * 2 + 8) * k), Math.ceil(size * 2.4 * k)); const q = c.getContext('2d');
+    q.scale(k, k); inkText(q, s, c.width / k / 2, size * 1.6, size, color, w); words.set(id, c);
+  }
+  ctx.drawImage(c, x - c.width / k / 2, y - size * 1.6, c.width / k, c.height / k);
+}
+function inkText(ctx, s, x, y, size, color, w) {
   ctx.font = `700 ${size}px Mali, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
   ctx.lineWidth = w; ctx.strokeStyle = '#2b0412'; ctx.strokeText(s, x, y); ctx.fillStyle = color; ctx.fillText(s, x, y);
 }
 export function render(W, H) {
-  const c = G.cam, z = c.zoom * dpr, sh = save.shake ? G.shake : 0;
+  const c = G.cam, z = scale = c.zoom * dpr, sh = save.shake ? G.shake : 0;
   const ox = c.x + rand(-1, 1) * sh, oy = c.y + rand(-1, 1) * sh;
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#10151d'; ctx.fillRect(0, 0, cv.width, cv.height);
-  ctx.imageSmoothingQuality = 'high';
+  ctx.setTransform(1, 0, 0, 1, 0, 0); if (sh || c.x < 0 || c.y < 0 || c.x + c.w > MAP.w || c.y + c.h > MAP.h) { ctx.fillStyle = '#10151d'; ctx.fillRect(0, 0, cv.width, cv.height); }
+  ctx.imageSmoothingQuality = 'low';
   ctx._base = new DOMMatrix([z, 0, 0, z, -ox * z, -oy * z]); ctx.setTransform(ctx._base);
   const gx = clamp(ox, 0, MAP.w - c.w), gy = clamp(oy, 0, MAP.h - c.h);
-  const M = MAPS[G.map]; soak(); ctx.imageSmoothingQuality = 'low'; ctx.drawImage(gore, gx, gy, c.w, c.h, gx, gy, c.w, c.h); ctx.imageSmoothingQuality = 'high';
+  const M = MAPS[G.map]; soak(); ctx.drawImage(gore, gx, gy, c.w, c.h, gx, gy, c.w, c.h);
   G.zones.forEach(drawZone);
   const seen = (o, h) => o.x > c.x - 150 && o.x < c.x + c.w + 150 && o.y > c.y - 30 && o.y - h < c.y + c.h + 30;
   const p = G.player, list = [];
@@ -275,14 +314,10 @@ export function render(W, H) {
   if (p.hp > 0) list.push([p.y, () => drawPlayer(p)]);
   list.sort((a, b) => a[0] - b[0]).forEach(l => l[1]());
 
-  // หมอกอยู่ใต้ชั้นความมืด จึงเห็นเฉพาะในลำแสง
-  const sz = 900, fx = (G.t * 16) % sz, fy = Math.sin(G.t * 0.1) * 40;  ctx.imageSmoothingQuality = 'low'; ctx.globalAlpha = Math.min(1, M.fog * 0.75);
-  for (let a = Math.floor((c.x - fx) / sz) * sz + fx; a < c.x + c.w; a += sz) for (let b = Math.floor((c.y - fy) / sz) * sz + fy; b < c.y + c.h; b += sz) { ctx.drawImage(fog, a, b, sz, sz);  }
-  ctx.globalAlpha = 1;
-  ctx.imageSmoothingQuality = 'high';
-  // ความมืด + ไฟฉาย (ฟ้าแลบทำให้เห็นทั้งฉากแวบหนึ่ง)
+  // ความมืด + ไฟฉาย + หมอก + ขอบมืด รวมเป็นภาพเล็กชั้นเดียวแล้วค่อยขยายทับจอ (ฟ้าแลบทำให้เห็นทั้งฉากแวบหนึ่ง)
   const flash = G.bolt > 0 ? Math.sin(G.bolt / 0.7 * Math.PI) : 0, black = G.black > 0 && !(G.black > 5 && Math.sin(G.t * 60) > 0) && !(G.black < 0.6 && Math.sin(G.t * 50) > 0), flick = 0.94 + Math.sin(G.t * 11) * 0.03 + Math.sin(G.t * 27) * 0.03;
   dctx.globalCompositeOperation = 'source-over'; dctx.setTransform(1, 0, 0, 1, 0, 0); dctx.clearRect(0, 0, dark.width, dark.height);
+  dctx.globalAlpha = NIGHT[G.map];
   dctx.fillStyle = `rgba(${M.night},${(black ? 0.975 : M.dark) - flash * 0.5})`; dctx.fillRect(0, 0, dark.width, dark.height); dctx.globalCompositeOperation = 'destination-out';
   const dz = c.zoom / 4, lamp = (x, y, r, a = 1) => { dctx.globalAlpha = a; dctx.drawImage(light, (x - r - ox) * dz, (y - r - oy) * dz, r * 2 * dz, r * 2 * dz); };
   lamp(p.x, p.y - 40, p.flash > 0 ? 330 : p.weapon === 'flame' && p.revving > 0 ? 320 : black ? 130 : 235, 0.9 * flick);
@@ -295,6 +330,11 @@ export function render(W, H) {
   for (const e of G.enemies) if (e.def.boss || e.type === 'krasue') lamp(e.x, e.y - e.def.h / 2, e.def.boss ? 260 : 100, 0.7);
   for (const s of G.foeShots) lamp(s.x, s.y - s.z, 55, 0.6);
   for (const b of G.booms) if (!b.slash && !b.arc) lamp(b.x, b.y, b.r * 2.2, b.life / b.max);
+  // หมอกอยู่ใต้ชั้นความมืด จึงเห็นเฉพาะในลำแสง
+  dctx.globalCompositeOperation = 'destination-over'; dctx.globalAlpha = Math.min(1, M.fog * 0.75);
+  const sz = 900, fx = (G.t * 16) % sz, fy = Math.sin(G.t * 0.1) * 40;
+  for (let a = Math.floor((c.x - fx) / sz) * sz + fx; a < c.x + c.w; a += sz) for (let b = Math.floor((c.y - fy) / sz) * sz + fy; b < c.y + c.h; b += sz) dctx.drawImage(fog, (a - ox) * dz, (b - oy) * dz, sz * dz, sz * dz);
+  dctx.globalCompositeOperation = 'source-over'; dctx.globalAlpha = 1; dctx.drawImage(vign, 0, 0);
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(dark, 0, 0, W * dpr, H * dpr); ctx.setTransform(ctx._base);
   if (G.freeze > 0) { ctx.globalAlpha = Math.min(0.3, G.freeze); ctx.fillStyle = '#4aa8ff'; ctx.fillRect(c.x - 20, c.y - 20, c.w + 40, c.h + 40); ctx.globalAlpha = 1; }
 
@@ -345,14 +385,12 @@ export function render(W, H) {
   ctx.globalAlpha = 1;
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.drawImage(vign, 0, 0, W, H);
   for (const l of G.lens) { // เลือดกระเด็นใส่จอ ดันไปขอบเพื่อไม่บังกลางจอ
     const s = l.r * Math.max(W, H), ex = l.x < 0.5 ? l.x * 0.5 : 1 - (1 - l.x) * 0.5;
     ctx.save(); ctx.globalAlpha = Math.min(0.7, l.life * 0.6); ctx.translate(ex * W, l.y * H + (2.8 - l.life) * 14); ctx.rotate(l.a); ctx.drawImage(splats[l.k], -s / 2, -s / 2, s, s); ctx.restore();
   }
   if (p.hurt > 0 || p.hp < p.maxHp * 0.25) {
-    const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.65);
-    g.addColorStop(0, 'rgba(200,0,20,0)'); g.addColorStop(1, `rgba(200,0,20,${Math.max(p.hurt * 1.6, 0.28)})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = Math.min(1, Math.max(p.hurt * 1.6, 0.28)); ctx.drawImage(red, 0, 0, W, H); ctx.globalAlpha = 1;
   }
   // ชี้ทางไปหาบอสและผีตัวท้าย ๆ ที่อยู่นอกจอ
   if (G.mode === 'play') for (const e of G.enemies) {
@@ -366,7 +404,7 @@ export function render(W, H) {
   if (G.banner) {
     const b = G.banner, k = Math.min(1, (b.max - b.time) * 7, b.time * 4), s = Math.min(64, W / 9);
     ctx.globalAlpha = clamp(k, 0, 1);
-    text(b.text, W / 2, H * 0.28 - (1 - k) * 20, s, '#ff2038', 10); if (b.sub) text(b.sub, W / 2, H * 0.28 + s * 0.6, s * 0.36, '#fff', 6);
+    text(b.text, W / 2, H * 0.28 - (1 - k) * 20, s, '#ff2038', 10, dpr); if (b.sub) text(b.sub, W / 2, H * 0.28 + s * 0.6, s * 0.36, '#fff', 6, dpr);
     ctx.globalAlpha = 1;
   }
   if (!input.touch && G.mode === 'play') {

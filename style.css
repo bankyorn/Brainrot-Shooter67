@@ -147,7 +147,7 @@ dl { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 34px; } 
 .fist { right: 52px; bottom: 54px; width: 96px; height: 96px; border-radius: 50%; border: 2px solid #ff5a6e66; background: radial-gradient(circle, #5a0b17b0, #20050ab0 70%); color: #ffc2c8; box-shadow: 0 0 0 6px #ff20381a; }
 .fist svg { width: 62%; fill: currentColor; } .fist:active { filter: brightness(1.5); }
 .sk { width: 60px; height: 60px; color: #fff; } .sk .ring { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; display: grid; place-items: center; border: 3px solid #d9ab62; background: radial-gradient(circle at 50% 35%, #ff3550, #7c0318 55%, #1c0208); box-shadow: 0 0 14px #ff203855, inset 0 0 10px #000a; }
-.sk .ic { display: contents; } .sk svg { width: 60%; height: 60%; fill: currentColor; color: #ffe3df; filter: drop-shadow(0 0 5px #ff8a5a); }
+.sk .ic { display: contents; } .sk svg { width: 60%; height: 60%; fill: currentColor; color: #ffe3df; }
 .sk .ring::after { content: ""; position: absolute; inset: 0; background: conic-gradient(#0a0204d9 calc(var(--cd, 0) * 360deg), #0000 0); }
 .sk em { position: absolute; z-index: 1; font: 700 25px Mali, sans-serif; text-shadow: 0 0 4px #000, 0 2px 3px #000; } .sk:not(.ready) .ring { border-color: #6b5a48; box-shadow: none; } .sk:not(.ready) svg { opacity: .35; }
 .sk small { position: absolute; top: calc(100% + 1px); left: 50%; transform: translateX(-50%); font-size: 12px; line-height: 1.2; white-space: nowrap; text-shadow: 0 1px 2px #000, 0 0 4px #000; }

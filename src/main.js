@@ -16,11 +16,11 @@ import * as ui from './ui.js';
 
 const canvas = document.getElementById('game');
 const STEP = 1 / 60;
-let W, H, last = 0, acc = 0, deathT = 0;
+let quality = 1, W, H, last = 0, acc = 0, deathT = 0;
 
 function resize() {
   W = innerWidth; H = innerHeight;
-  resizeCanvas(W, H); resizeCamera(W, H);
+  resizeCanvas(W, H, quality); resizeCamera(W, H);
   if (G.player) follow(0, true);
 }
 let busy = false;
@@ -80,11 +80,27 @@ function update(dt) {
     const n = record(); if (G.map === 'village' && G.wave >= 5 && unlock('bombardiro')) n.push(opened('bombardiro')); if (n.length) document.getElementById('shop-note').textContent = [document.getElementById('shop-note').textContent, ...n].filter(Boolean).join(' · ');
   }
 }
+// ลดความละเอียดเองเมื่อเครื่องทำ 60fps ไม่ถึง ถ้าลดแล้วไม่เร็วขึ้น (เช่น โหมดประหยัดแบตล็อก 30fps) จะคืนค่าเดิม
+const LEVELS = [1, 0.8, 0.65, 0.5];
+const pace = { n: 0, sum: 0, level: 0, before: 0, fails: 0 };
+function adapt(ms) {
+  if (pace.fails > 1 || G.mode !== 'play' || ms > 250) return;
+  pace.sum += ms; if (++pace.n < 90) return;
+  const avg = pace.sum / pace.n; pace.n = pace.sum = 0;
+  if (pace.before && avg > pace.before * 0.93) { pace.level--; pace.before = 0; pace.fails++; pace.n = -600; pace.sum = -600 * avg; }
+  else if (avg > 18.5 && pace.level < LEVELS.length - 1) { pace.before = avg; pace.level++; }
+  else { pace.before = 0; return; }
+  quality = LEVELS[pace.level]; resize();
+}
 function frame(now) {
   requestAnimationFrame(frame);
-  acc += Math.min(0.1, (now - last) / 1000); last = now;
+  let dt = Math.min(0.1, (now - last) / 1000); adapt(now - last); last = now;
+  for (const k of [1, 2, 0.5]) if (Math.abs(dt - STEP * k) < 0.0018) dt = STEP * k; // ตัดเวลาแกว่งเล็กน้อย ภาพจะไม่กระตุก
+  acc += dt;
   if (take('pause')) (G.mode === 'pause' ? resume : pause)();
-  while (acc >= STEP) { acc -= STEP; if (G.mode === 'play') update(STEP); }
+  const idle = acc < STEP - 1e-6;
+  while (acc >= STEP - 1e-6) { acc -= STEP; if (G.mode === 'play') update(STEP); }
+  if (idle && G.mode === 'play') return; // จอ 120Hz: ไม่วาดภาพเดิมซ้ำ
   scene(G.mode === 'menu' ? 'menu' : G.map, G.mode === 'menu' ? 0.75 : G.mode === 'play' ? 0.75 : 0.3);
   if (G.mode !== 'menu' && !busy) { render(W, H); ui.hud(); }
 }
@@ -100,7 +116,7 @@ async function boot() {
   resize(); addEventListener('resize', resize);
   addEventListener('blur', pause);
   document.addEventListener('visibilitychange', () => document.hidden && pause());
-  if (location.search.includes('debug')) window.__game = { G, startWave, spawnEnemy, start, input, save, update };
+  if (location.search.includes('debug')) window.__game = { G, startWave, spawnEnemy, start, input, save, update, pace };
   ui.menu(); requestAnimationFrame(t => { last = t; frame(t); });
 }
 boot().catch(e => { document.getElementById('loading').textContent = tr(['เปิดเกมไม่ได้: ', 'Could not start: ']) + e.message; });

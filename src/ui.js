@@ -10,7 +10,7 @@ import { sfx } from './audio.js';
 const $ = id => document.getElementById(id);
 const cache = {};
 const set = (id, v) => { if (cache[id] !== v) { cache[id] = v; $(id).textContent = v; } };
-const width = (id, k) => { $(id).style.transform = `scaleX(${Math.max(0, Math.min(1, k))})`; };
+const width = (id, k) => { k = Math.round(Math.max(0, Math.min(1, k)) * 200) / 200; if (cache['w' + id] !== k) { cache['w' + id] = k; $(id).style.transform = `scaleX(${k})`; } };
 export function show(id) {
   $('loading-screen').hidden = true;
   document.querySelectorAll('.screen').forEach(s => { s.hidden = s.id !== id; });
@@ -55,6 +55,7 @@ export function initUI(actions) {
     if (a && tab !== 'settings') { const l = Object.keys(LISTS[tab]); pick(l[(l.indexOf(sel[tab]) + a + l.length) % l.length]); }
   });
   document.querySelectorAll('[data-act="press:dash"]').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); press(b.dataset.act.slice(6)); }));
+  cache.owned = null;
   $('weapons').innerHTML = WEAPON_KEYS.map((k, i) => `<button class="slot" data-w="${k}" aria-label="${tr(WEAPONS[k].name)}" hidden><b>${i + 1}</b><img src="assets/${WEAPONS[k].sprite}.webp" alt=""></button>`).join('');
   $('weapons').querySelectorAll('button').forEach((b, i) => b.addEventListener('pointerdown', e => { e.preventDefault(); press('w' + i); }));
   toggles();
@@ -206,7 +207,7 @@ export function result(win, notes) {
 }
 function cooldown(q, left, max, num = true) {
   const b = cache[q] ??= document.querySelector(q), t = left > 0 && num ? String(Math.ceil(left)) : '';
-  b.style.setProperty('--cd', left / max); b.classList.toggle('ready', left <= 0);
+  const k = Math.ceil(Math.max(0, left) / max * 60) / 60; if (b.cd !== k) { b.cd = k; b.style.setProperty('--cd', k); b.classList.toggle('ready', !k); }
   if (b.num !== t) { b.num = t; b.querySelector('em').textContent = t; }
 }
 export function hud() {
@@ -215,7 +216,8 @@ export function hud() {
   set('coins', '🪙 ' + p.coins); set('wave', `WAVE ${G.wave}${G.endless ? ' ∞' : ''}`); set('score', G.score.toLocaleString());
   set('remain', `${tr(['ผีเหลือ', 'Ghosts left'])} ${G.left + G.enemies.length + (G.bossPending ? 1 : 0)}`);
   set('ammo', p.reload > 0 ? tr(['รีโหลด...', 'Reloading...']) : `${a.mag} / ${a.reserve === Infinity ? '∞' : a.reserve}`); set('gun', tr(w.name));
-  $('weapons').querySelectorAll('.slot').forEach(b => { b.hidden = !p.ammo[b.dataset.w]; b.classList.toggle('sel', b.dataset.w === p.weapon); });
+  const owned = Object.keys(p.ammo).join() + p.weapon;
+  if (cache.owned !== owned) cache.owned = owned, $('weapons').querySelectorAll('.slot').forEach(b => { b.hidden = !p.ammo[b.dataset.w]; b.classList.toggle('sel', b.dataset.w === p.weapon); });
   const id = p.key + save.lang;
   if (cache.kit !== id) { cache.kit = id; KIT[p.key].forEach((s, i) => { const b = document.querySelector('.s' + i); b.querySelector('.ic').innerHTML = skillIcon(p.key, i); b.querySelector('small').textContent = tr(s.name); }); }
   for (let i = 0; i < 3; i++) cooldown('.s' + i, p.cds[i], skillCooldown(p, i));
