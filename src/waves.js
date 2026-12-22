@@ -1,14 +1,16 @@
+import { tr } from './i18n.js';
 import { ENEMIES, waveCount, bossFor, COMBO, MAX_ALIVE, FINAL_WAVE } from './config.js';
 import { G, rand, burst, bleed, gibs, stain, lens, floatText, banner, dist, shake } from './state.js';
 import { spawnEnemy } from './enemies.js';
 import { refillAmmo } from './player.js';
+import { save } from './save.js';
 import { sfx } from './audio.js';
 
 export function startWave(n) {
   G.dry = n > 1; // เลือดเก่าจางลงบางส่วนทุก wave
   G.wave = n; G.left = waveCount(n); G.spawnT = 1.6; G.clearT = 0; G.bossPending = bossFor(n); G.boss = null;
-  const fresh = Object.values(ENEMIES).filter(e => e.from === n && n > 1).map(e => e.name);
-  banner(`WAVE ${n}`, G.bossPending ? 'บอส: ' + ENEMIES[G.bossPending].name : fresh.length ? 'ผีใหม่: ' + fresh.join(', ') : 'ลุย!');
+  const fresh = Object.values(ENEMIES).filter(e => e.from === n && n > 1).map(e => tr(e.name));
+  banner(`WAVE ${n}`, G.bossPending ? tr(['บอส: ', 'Boss: ']) + tr(ENEMIES[G.bossPending].name) : fresh.length ? tr(['ผีใหม่: ', 'New: ']) + fresh.join(', ') : tr(['ลุย!', 'Go!']));
   sfx('wave');
 }
 function pick() {
@@ -31,7 +33,7 @@ export function updateWave(dt) {
     }
   }
   if (!G.left && !G.bossPending && !G.enemies.length) {
-    if (!G.clearT) { banner('เคลียร์!', ''); sfx('win'); G.foeShots = []; }
+    if (!G.clearT) { banner(tr(['เคลียร์!', 'CLEARED!']), ''); sfx('win'); G.foeShots = []; }
     G.clearT += dt;
     for (const i of G.items) i.pull = true; // ดูดของที่เหลือให้หมด
     if (G.clearT > 1.8) {
@@ -53,10 +55,10 @@ function gore(e) {
 }
 export function onKill(e) {
   const p = G.player, d = e.def;
-  G.kills++; G.combo++; G.comboT = COMBO.window; G.bestCombo = Math.max(G.bestCombo, G.combo);
+  G.kills++; save.seen[e.type] = (save.seen[e.type] || 0) + 1; G.combo++; G.comboT = COMBO.window; G.bestCombo = Math.max(G.bestCombo, G.combo);
   const mult = Math.min(COMBO.maxMult, 1 + Math.floor(G.combo / COMBO.step));
   G.score += d.score * mult;
-  if (G.combo % COMBO.special === 0) { p.six7 = COMBO.specialTime; banner('SIX SEVEN!', 'ยิงแรง 2 เท่า', 2); sfx('six7'); shake(12); }
+  if (G.combo % COMBO.special === 0) { p.six7 = COMBO.specialTime; banner('SIX SEVEN!', tr(['ยิงแรง 2 เท่า', 'Double damage']), 2); sfx('six7'); shake(12); }
   gore(e);
   if (dist(e, p) < 120 || d.boss) lens(d.boss ? 6 : 1, 0.16);
   sfx(d.boss ? 'boom' : 'die');
@@ -81,8 +83,8 @@ export function updateItems(dt) {
       i.dead = true;
       if (i.kind === 'coin') { p.coins += i.value; sfx('coin'); }
       if (i.kind === 'heart') { p.hp = Math.min(p.maxHp, p.hp + i.value); sfx('heal'); floatText(p.x, p.y - 100, '+' + i.value, '#7dff8a', 20); }
-      if (i.kind === 'ammo') { refillAmmo(p, i.value); sfx('reload'); floatText(p.x, p.y - 100, '+กระสุน', '#c5e07a', 18); }
-      if (i.kind === 'rapid') { p.rapid = i.value; sfx('heal'); floatText(p.x, p.y - 100, 'ยิงรัว!', '#ffe14d', 22); }
+      if (i.kind === 'ammo') { refillAmmo(p, i.value); sfx('reload'); floatText(p.x, p.y - 100, tr(['+กระสุน', '+Ammo']), '#c5e07a', 18); }
+      if (i.kind === 'rapid') { p.rapid = i.value; sfx('heal'); floatText(p.x, p.y - 100, tr(['ยิงรัว!', 'Rapid fire!']), '#ffe14d', 22); }
     } else if (i.t > 25 && !i.pull) i.dead = true;
   }
   G.items = G.items.filter(i => !i.dead);

@@ -1,5 +1,5 @@
 const KEY = 'brainrot-shooter-67';
-const base = { best: 0, bestWave: 0, unlocked: ['tungtung'], endless: false, sound: true, shake: true, hero: 'tungtung' };
+const base = { best: 0, bestWave: 0, unlocked: ['tungtung'], endless: false, sound: true, shake: true, hero: 'tungtung', lang: 'th', xp: 0, seen: {} };
 let stored = {};
 try { stored = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* ใช้ค่าเริ่มต้น */ }
 export const save = { ...base, ...stored };

@@ -1,3 +1,4 @@
+import { tr } from './i18n.js';
 import { G, bleed, lens, stain } from './state.js';
 import { initInput, readInput, take, releaseAll, setTouch, input } from './input.js';
 import { newPlayer, updatePlayer } from './player.js';
@@ -8,6 +9,7 @@ import { resizeCamera, follow } from './world.js';
 import { loadArt, resizeCanvas, render } from './render.js';
 import { save, store, unlock } from './save.js';
 import { music, sfx } from './audio.js';
+import { applyLang } from './i18n.js';
 import * as ui from './ui.js';
 
 const canvas = document.getElementById('game');
@@ -22,7 +24,7 @@ function resize() {
 function start(endless = false) {
   releaseAll();
   Object.assign(G, { player: newPlayer(save.hero), enemies: [], shots: [], foeShots: [], items: [], parts: [], texts: [], zones: [], booms: [], gibs: [], stains: [], lens: [], bolt: 0, wipe: true,
-    score: 0, kills: 0, combo: 0, comboT: 0, bestCombo: 0, endless, shake: 0, mode: 'play' });
+    score: 0, banked: 0, kills: 0, combo: 0, comboT: 0, bestCombo: 0, endless, shake: 0, mode: 'play' });
   deathT = 0; follow(0, true); ui.show(null); startWave(1);
 }
 function nextWave() {
@@ -32,15 +34,16 @@ function pause() { if (G.mode === 'play') { G.mode = 'pause'; releaseAll(); ui.s
 function resume() { if (G.mode === 'pause') { G.mode = 'play'; releaseAll(); ui.show(null); } }
 function record() {
   const notes = [];
-  if (G.score > save.best) { save.best = G.score; notes.push('🏆 สถิติใหม่!'); }
+  if (G.score > save.best) { save.best = G.score; notes.push(tr(['สถิติใหม่!', 'New record!'])); }
+  save.xp += G.score - G.banked; G.banked = G.score;
   save.bestWave = Math.max(save.bestWave, G.wave); store();
   return notes;
 }
 function finish(win) {
   G.mode = 'over'; G.banner = null; releaseAll(); const notes = record();
   if (win) {
-    if (unlock('bombardiro')) notes.push('🔓 ปลดล็อก Bombardiro Crocodilo');
-    if (!save.endless) { save.endless = true; store(); notes.push('🔓 ปลดล็อกโหมด Endless'); }
+    if (unlock('bombardiro')) notes.push(tr(['ปลดล็อก Bombardiro Crocodilo', 'Unlocked Bombardiro Crocodilo']));
+    if (!save.endless) { save.endless = true; store(); notes.push(tr(['ปลดล็อกโหมด Endless', 'Unlocked Endless mode'])); }
   }
   ui.result(win, notes); sfx(win ? 'win' : 'lose');
 }
@@ -58,7 +61,7 @@ function update(dt) {
   if (r === 'win') finish(true);
   if (r === 'shop') {
     const fresh = G.wave === 5 && unlock('tralalero');
-    G.mode = 'shop'; G.banner = null; releaseAll(); ui.shop(fresh ? '🔓 ปลดล็อก Tralalero Tralala เลือกเล่นได้ในรอบถัดไป' : '');
+    G.mode = 'shop'; G.banner = null; releaseAll(); ui.shop(fresh ? tr(['ปลดล็อก Tralalero Tralala เลือกเล่นได้ในรอบถัดไป', 'Unlocked Tralalero Tralala for your next run']) : '');
     record();
   }
 }
@@ -71,11 +74,11 @@ function frame(now) {
 }
 async function boot() {
   ui.initUI({
-    menu: () => { if (G.mode === 'pause' && G.score) record(); G.mode = 'menu'; ui.menu(); }, heroes: ui.heroes, start: () => start(false), endless: () => start(true),
+    menu: () => { if (G.mode === 'pause') record(); G.mode = 'menu'; ui.menu(); }, start: () => start(false), endless: () => start(true),
     next: () => G.mode === 'shop' && nextWave(), pause, resume, retry: () => start(G.endless),
     continue: () => { G.endless = true; G.mode = 'shop'; ui.shop(); },
   });
-  initInput(canvas);
+  applyLang(); initInput(canvas);
   if (matchMedia('(pointer: coarse)').matches) setTouch(true);
   await Promise.all([loadArt(canvas), document.fonts.load('700 20px Mali', 'กA').catch(() => {})]);
   resize(); addEventListener('resize', resize);
@@ -84,4 +87,4 @@ async function boot() {
   if (location.search.includes('debug')) window.__game = { G, startWave, spawnEnemy, input, save, update };
   ui.menu(); requestAnimationFrame(t => { last = t; frame(t); });
 }
-boot().catch(e => { document.getElementById('loading').textContent = 'เปิดเกมไม่ได้: ' + e.message; });
+boot().catch(e => { document.getElementById('loading').textContent = tr(['เปิดเกมไม่ได้: ', 'Could not start: ']) + e.message; });

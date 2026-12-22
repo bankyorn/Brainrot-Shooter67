@@ -229,7 +229,7 @@ export function render(W, H) {
   // ของที่เรืองแสงอยู่เหนือความมืด
   for (const s of G.shots) {
     if (s.blast) { const i = img.projectile_slipper; ctx.save(); ctx.translate(s.x, s.y - s.z); ctx.rotate(s.a); ctx.drawImage(i, -26, -11, 52, 22); ctx.restore(); continue; }
-    ctx.strokeStyle = p.six7 > 0 ? '#ff5fa8' : '#ffe9c4'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath();
+    ctx.strokeStyle = p.six7 > 0 ? '#ff2a3f' : '#ffe9c4'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath();
     ctx.moveTo(s.x - s.vx * 0.022, s.y - s.z - s.vy * 0.022); ctx.lineTo(s.x, s.y - s.z); ctx.stroke();
   }
   for (const s of G.foeShots) { glow(s.x, s.y - s.z, s.r + 4, s.color + '55'); glow(s.x, s.y - s.z, s.r, s.color); glow(s.x, s.y - s.z, s.r * 0.5, '#fff'); }
@@ -264,7 +264,7 @@ export function render(W, H) {
   if (G.banner) {
     const b = G.banner, k = Math.min(1, (b.max - b.time) * 7, b.time * 4), s = Math.min(64, W / 9);
     ctx.globalAlpha = clamp(k, 0, 1);
-    text(b.text, W / 2, H * 0.28 - (1 - k) * 20, s, '#ff6fa5', 10); if (b.sub) text(b.sub, W / 2, H * 0.28 + s * 0.6, s * 0.36, '#fff', 6);
+    text(b.text, W / 2, H * 0.28 - (1 - k) * 20, s, '#ff2038', 10); if (b.sub) text(b.sub, W / 2, H * 0.28 + s * 0.6, s * 0.36, '#fff', 6);
     ctx.globalAlpha = 1;
   }
   if (!input.touch && G.mode === 'play') {

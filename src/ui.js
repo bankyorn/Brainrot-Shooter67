@@ -1,12 +1,12 @@
-import { HEROES, WEAPONS, WEAPON_KEYS, UPGRADES, upgradePrice, COMBO } from './config.js';
+import { HEROES, ENEMIES, levelInfo, WEAPONS, WEAPON_KEYS, UPGRADES, upgradePrice, COMBO } from './config.js';
 import { G } from './state.js';
+import { tr, setLang } from './i18n.js';
 import { save, store } from './save.js';
 import { press } from './input.js';
 import { giveWeapon, refillAmmo, skillCooldown } from './player.js';
 import { sfx } from './audio.js';
 
 const $ = id => document.getElementById(id);
-let act;
 const cache = {};
 const set = (id, v) => { if (cache[id] !== v) { cache[id] = v; $(id).textContent = v; } };
 const width = (id, k) => { $(id).style.transform = `scaleX(${Math.max(0, Math.min(1, k))})`; };
@@ -18,53 +18,116 @@ export function show(id) {
   if (id) $(id).querySelector('.go')?.focus({ preventScroll: true });
 }
 export function initUI(actions) {
-  act = actions;
+  const flip = k => () => { save[k] = !save[k]; store(); toggles(); if (G.mode === 'menu') draw(); };
+  const acts = { ...actions, sound: flip('sound'), shake: flip('shake'), tab: openTab, pick, hero: pickHero, buy,
+    lang: () => { setLang(save.lang === 'en' ? 'th' : 'en'); toggles(); if (G.mode === 'menu') draw(); } };
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-act]');
     if (!b || b.disabled) return;
     const [name, arg] = b.dataset.act.split(':');
     if (name === 'press') return;
-    ({ ...act, sound: () => { save.sound = !save.sound; store(); toggles(); }, shake: () => { save.shake = !save.shake; store(); toggles(); }, hero: pickHero, buy })[name](arg);
+    const act = b.dataset.act;
+    acts[name](arg);
+    // หน้าถูกวาดใหม่ ให้โฟกัสกลับไปที่ปุ่มเดิม
+    if (!b.isConnected) document.querySelector(`[data-act="${act}"]`)?.focus({ preventScroll: true });
+  });
+  addEventListener('keydown', e => {
+    if (G.mode !== 'menu' || e.ctrlKey || e.metaKey) return;
+    const d = { KeyQ: -1, KeyE: 1 }[e.code], a = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.code];
+    if (d) openTab(TABS[(TABS.indexOf(tab) + d + TABS.length) % TABS.length]);
+    if (a && tab !== 'settings') { const l = Object.keys(LISTS[tab]); pick(l[(l.indexOf(sel[tab]) + a + l.length) % l.length]); }
   });
   document.querySelectorAll('[data-act^="press:"]').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); press(b.dataset.act.slice(6)); }));
-  $('weapons').innerHTML = WEAPON_KEYS.map((k, i) => `<button class="slot" data-w="${k}" aria-label="${WEAPONS[k].name}" hidden><b>${i + 1}</b><img src="assets/${WEAPONS[k].sprite}.png" alt=""></button>`).join('');
+  $('weapons').innerHTML = WEAPON_KEYS.map((k, i) => `<button class="slot" data-w="${k}" aria-label="${tr(WEAPONS[k].name)}" hidden><b>${i + 1}</b><img src="assets/${WEAPONS[k].sprite}.png" alt=""></button>`).join('');
   $('weapons').querySelectorAll('button').forEach((b, i) => b.addEventListener('pointerdown', e => { e.preventDefault(); press('w' + i); }));
   toggles();
 }
+const onOff = v => tr(v ? ['เปิด', 'On'] : ['ปิด', 'Off']);
 function toggles() {
-  document.querySelectorAll('[data-act=sound]').forEach(b => { b.textContent = save.sound ? '🔊 เสียง: เปิด' : '🔇 เสียง: ปิด'; });
-  document.querySelectorAll('[data-act=shake]').forEach(b => { b.textContent = save.shake ? '📳 จอสั่น: เปิด' : '📴 จอสั่น: ปิด'; });
+  document.querySelectorAll('.box [data-act=sound]').forEach(b => { b.textContent = tr(['เสียง: ', 'Sound: ']) + onOff(save.sound); });
+  document.querySelectorAll('.box [data-act=shake]').forEach(b => { b.textContent = tr(['จอสั่น: ', 'Shake: ']) + onOff(save.shake); });
 }
-export function menu() {
-  $('best').textContent = save.best ? `สถิติสูงสุด ${save.best.toLocaleString()} คะแนน · wave ${save.bestWave}` : 'ผ่านให้ครบ 10 wave ก่อนฟ้าสาง!';
-  show('menu');
-}
-export function heroes() { drawHeroes(); show('heroes'); }
-function drawHeroes() {
-  $('hero-list').innerHTML = Object.entries(HEROES).map(([k, h]) => {
-    const open = save.unlocked.includes(k);
-    return `<button class="card hero ${save.hero === k ? 'sel' : ''}" data-act="hero:${k}" aria-pressed="${save.hero === k}" ${open ? '' : 'disabled'}>
-      <img src="assets/${h.sprite}.png" alt=""><strong>${h.name}</strong>
-      <span>❤️ ${h.hp} &nbsp; 👟 ${h.speed}</span><em>${h.skill}</em><small>${open ? h.desc : '🔒 ' + h.lock}</small></button>`;
-  }).join('');
-  $('endless').hidden = !save.endless;
-}
-function pickHero(k) { save.hero = k; store(); drawHeroes(); document.querySelector(`[data-act="hero:${k}"]`).focus(); }
 
-export function shop(note = '') { $('shop-note').textContent = note; drawShop(); show('shop'); $('shop').scrollTop = 0; }
+// ---------- หน้าหลักแบบแท็บ ----------
+const TABS = ['heroes', 'arsenal', 'ghosts', 'settings'];
+const LISTS = { heroes: HEROES, arsenal: WEAPONS, ghosts: ENEMIES };
+const sel = { heroes: save.hero, arsenal: 'pistol', ghosts: 'ghost' };
+let tab = 'heroes';
+export function menu() { sel.heroes = save.hero; draw(); show('menu'); }
+function openTab(t) { tab = t; draw(); $('tab-body').scrollTop = 0; }
+function pick(k) { sel[tab] = k; if (tab === 'heroes' && save.unlocked.includes(k)) { save.hero = k; store(); } draw(); }
+function pickHero(k) { openTab('heroes'); pick(k); }
+const isOpen = (t, k) => t === 'heroes' ? save.unlocked.includes(k) : t === 'ghosts' ? !!save.seen[k] : true;
+const stat = (n, v, max, label = v) => `<div class="stat"><span>${n}</span><b>${label}</b><i style="--v:${Math.min(1, v / max)}"></i></div>`;
+function info(k, d, open) {
+  const { lv, xp, need } = levelInfo(save.xp);
+  if (tab === 'heroes') return `
+    <div class="title"><div class="level"><b><em>${lv}</em></b><span>${tr(['เลเวล', 'Level'])}</span></div><div><small>${tr(['ผู้ล่าผี', 'Ghost hunter'])}</small><h2>${d.name}</h2></div></div>
+    <div class="xp"><span>XP</span><span>${xp.toLocaleString()} / ${need.toLocaleString()}</span><i style="--v:${xp / need}"></i></div>
+    <p>${tr(d.bio)}</p>
+    ${stat('HP', d.hp, 150)}${stat(tr(['ความเร็ว', 'Speed']), d.speed, 280)}
+    <h3>${tr(['สกิลประจำตัว', 'Skill & ability'])}</h3>
+    <div class="skill"><div class="sigil">${SIGIL[k]}</div><div><strong>${tr(d.skill)}</strong><small>${tr(['คูลดาวน์ ', 'Cooldown '])}${d.cd}s</small></div></div>
+    <p>${tr(d.desc)}</p>
+    ${open ? '' : `<p class="need">${LOCK} ${tr(['ปลดล็อก: ', 'Unlock: '])}${tr(d.lock)}</p>`}
+    ${save.best ? `<p class="best">${tr(['สถิติ ', 'Best '])}${save.best.toLocaleString()} · wave ${save.bestWave}</p>` : ''}`;
+  if (tab === 'arsenal') return `
+    <div class="title"><div><small>${d.price ? tr(['ซื้อได้ในร้านระหว่าง wave', 'Sold between waves']) : tr(['ปืนเริ่มต้น', 'Starting weapon'])}</small><h2>${tr(d.name)}</h2></div></div>
+    ${stat(tr(['ดาเมจ', 'Damage']), d.dmg * d.pellets, 90, d.pellets > 1 ? `${d.dmg} × ${d.pellets}` : d.dmg)}
+    ${stat(tr(['ความเร็วยิง', 'Fire rate']), d.rate, 11, d.rate + '/s')}${stat(tr(['ระยะ', 'Range']), d.range, 800)}${stat(tr(['แม็กกาซีน', 'Magazine']), d.mag, 40)}
+    <h3>${tr(['ราคา', 'Price'])}</h3><p class="cost">${d.price ? '🪙 ' + d.price : tr(['ฟรี', 'Free'])}</p>`;
+  return `
+    <div class="title"><div><small>${d.boss ? tr(['บอส', 'Boss']) : tr([`เริ่มเจอ wave ${d.from}`, `From wave ${d.from}`])}</small><h2>${open ? tr(d.name) : '???'}</h2></div></div>
+    <p>${open ? tr(d.bio) : tr(['ยังไม่เคยฆ่า ออกไปล่ามันก่อน', 'Not killed yet. Go hunt it down first.'])}</p>
+    ${open ? stat('HP', d.hp, d.boss ? 2600 : 180) + stat(tr(['ความเร็ว', 'Speed']), d.speed, 330) + stat(tr(['ดาเมจ', 'Damage']), d.dmg, 25) : ''}
+    <h3>${tr(['ฆ่าไปแล้ว', 'Killed'])}</h3><p class="cost">${(save.seen[k] || 0).toLocaleString()}</p>`;
+}
+const LOCK = '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1v11H6V10Zm2.500 0h5V7a2.500 2.500 0 0 0-5 0Z"/></svg>';
+const ico = p => `<svg viewBox="0 0 48 48" aria-hidden="true">${p}</svg>`;
+const SIGIL = {
+  tungtung: ico('<path d="M9 33 30 8l8 7L16 38Z"/><path d="M7 35l6 6-4 3-5-5Z"/><path d="M34 27l9 3M31 33l7 7M27 37l2 8" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"/>'),
+  tralalero: ico('<path d="M14 14c4 7 9 9 17 11 9 2 13 5 13 11H13Z"/><path d="M3 18h7M1 26h9M4 34h6" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"/>'),
+  bombardiro: ico('<path d="M17 4h14l-4 8c7 4 7 17-3 32C14 29 14 16 21 12Z"/>'),
+};
+function draw() {
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.act === 'tab:' + tab));
+  $('menu').dataset.tab = tab; $('endless').hidden = !save.endless;
+  document.querySelector('.hub .go').disabled = !save.unlocked.includes(sel.heroes) && tab === 'heroes';
+  const el = $('tab-body');
+  if (tab === 'settings') {
+    const row = (act, name, on) => `<button class="set" data-act="${act}" aria-pressed="${on}"><span>${name}</span><b>${onOff(on)}</b></button>`;
+    const key = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
+    el.innerHTML = `<div class="settings"><section><h2>${tr(['ตั้งค่า', 'Settings'])}</h2>${row('sound', tr(['เสียง', 'Sound']), save.sound)}${row('shake', tr(['จอสั่น', 'Screen shake']), save.shake)}
+      <button class="set" data-act="lang"><span>ภาษา / Language</span><b>${tr(['ไทย', 'English'])}</b></button></section>
+      <section><h2>${tr(['วิธีเล่น', 'Controls'])}</h2><dl class="keys-list">${document.body.classList.contains('touch')
+        ? key(tr(['ลากซีกซ้าย', 'Drag left side']), tr(['เดิน', 'Move'])) + key(tr(['ลากซีกขวา', 'Drag right side']), tr(['เล็งและยิง', 'Aim and fire'])) + key(tr(['แตะรูปปืน', 'Tap a weapon']), tr(['เปลี่ยนปืน', 'Switch']))
+        : key('WASD', tr(['เดิน', 'Move'])) + key(tr(['เมาส์', 'Mouse']), tr(['เล็งและยิง', 'Aim and fire'])) + key('Space', tr(['พุ่งหลบ', 'Dash'])) + key(tr(['E / คลิกขวา', 'E / Right click']), tr(['สกิล', 'Skill'])) + key('1-4', tr(['เปลี่ยนปืน', 'Switch weapon'])) + key('R', tr(['รีโหลด', 'Reload'])) + key('Esc', tr(['หยุดเกม', 'Pause']))}</dl></section></div>`;
+    return;
+  }
+  const list = LISTS[tab], k = sel[tab], d = list[k], open = isOpen(tab, k), keep = el.querySelector('.roster');
+  const pos = keep && keep.dataset.tab === tab ? [keep.scrollTop, keep.scrollLeft] : [0, 0];
+  el.innerHTML = `<div class="roster" data-tab="${tab}">${Object.entries(list).map(([n, x]) => { const o = isOpen(tab, n);
+    return `<button class="frame ${o ? '' : 'locked'}" data-act="pick:${n}" aria-pressed="${n === k}"><span class="pic"><img src="assets/${x.sprite}.png" alt=""></span>${o ? '' : LOCK}
+      <span class="cap">${tab === 'heroes' && n === save.hero ? tr(['ใช้งานอยู่', 'Equipped']) : o ? tr(x.name) : tab === 'ghosts' ? '???' : tr(['ล็อก', 'Locked'])}</span></button>`; }).join('')}</div>
+    <div class="stage ${open ? '' : 'locked'}"><img src="assets/${d.sprite}.png" alt="${open ? tr(d.name) : ''}"></div>
+    <div class="info">${info(k, d, open)}</div>`;
+  const r = el.querySelector('.roster'); [r.scrollTop, r.scrollLeft] = pos;
+}
+
+export function shop(note = '') { $('shop-note').textContent = note; drawShop(); show('shop'); $('shop').querySelector('.scroll').scrollTop = 0; }
 const healPrice = 25, ammoPrice = 30;
 function drawShop() {
   const p = G.player;
-  $('shop-title').textContent = `จบ wave ${G.wave}`; $('shop-coins').textContent = p.coins;
+  $('shop-title').textContent = tr(['จบ wave ', 'Cleared wave ']) + G.wave; $('shop-coins').textContent = p.coins;
   const card = (id, icon, name, price, off, note) => `<button class="card buy" data-act="buy:${id}" ${off || p.coins < price ? 'disabled' : ''}>
     ${icon}<strong>${name}</strong><small>${note}</small><span class="price">${off || '🪙 ' + price}</span></button>`;
   const emo = s => `<i>${s}</i>`, pic = s => `<img src="assets/${s}.png" alt="">`;
   const extra = Object.keys(p.ammo).filter(k => k !== 'pistol');
   $('shop-list').innerHTML = WEAPON_KEYS.slice(1).map(k => { const w = WEAPONS[k];
-    return card(k, pic(w.sprite), w.name, w.price, p.ammo[k] && 'มีแล้ว', w.blast ? `ระเบิดวงกว้าง ${w.dmg}` : `ดาเมจ ${w.dmg}${w.pellets > 1 ? '×' + w.pellets : ''} · ${w.rate}/วิ`); }).join('')
-    + card('heal', pic('item_heart'), 'เติม HP +50', healPrice, p.hp >= p.maxHp && 'เต็มแล้ว', `${Math.ceil(p.hp)} / ${p.maxHp}`)
-    + card('ammo', pic('item_ammo'), 'เติมกระสุนเต็ม', ammoPrice, !extra.length ? 'ยังไม่จำเป็น' : extra.every(k => p.ammo[k].reserve >= WEAPONS[k].reserve) && 'เต็มแล้ว', 'ทุกกระบอก')
-    + Object.entries(UPGRADES).map(([k, u]) => card('up-' + k, emo(u.icon), u.name, upgradePrice(k, p.up[k]), p.up[k] >= u.max && 'สูงสุด', `เลเวล ${p.up[k]}/${u.max}`)).join('');
+    return card(k, pic(w.sprite), tr(w.name), w.price, p.ammo[k] && tr(['มีแล้ว', 'Owned']), w.blast ? tr(['ระเบิดวงกว้าง ', 'Blast ']) + w.dmg : `${tr(['ดาเมจ', 'Dmg'])} ${w.dmg}${w.pellets > 1 ? '×' + w.pellets : ''} · ${w.rate}/s`); }).join('')
+    + card('heal', pic('item_heart'), tr(['เติม HP +50', 'Heal 50 HP']), healPrice, p.hp >= p.maxHp && tr(['เต็มแล้ว', 'Full']), `${Math.ceil(p.hp)} / ${p.maxHp}`)
+    + card('ammo', pic('item_ammo'), tr(['เติมกระสุนเต็ม', 'Refill ammo']), ammoPrice, !extra.length ? tr(['ยังไม่จำเป็น', 'Not needed']) : extra.every(k => p.ammo[k].reserve >= WEAPONS[k].reserve) && tr(['เต็มแล้ว', 'Full']), tr(['ทุกกระบอก', 'All weapons']))
+    + Object.entries(UPGRADES).map(([k, u]) => card('up-' + k, emo(u.icon), tr(u.name), upgradePrice(k, p.up[k]), p.up[k] >= u.max && tr(['สูงสุด', 'Maxed']), `${tr(['เลเวล', 'Level'])} ${p.up[k]}/${u.max}`)).join('');
 }
 function buy(id) {
   const p = G.player;
@@ -82,9 +145,9 @@ function buy(id) {
   (same.disabled ? $('shop').querySelector('.go') : same).focus({ preventScroll: true });
 }
 export function result(win, notes) {
-  $('over-title').textContent = win ? 'ฟ้าสางแล้ว! ชนะ!' : 'โดนผีหลอกซะแล้ว';
+  $('over-title').textContent = tr(win ? ['ฟ้าสางแล้ว! ชนะ!', 'Dawn breaks. You win!'] : ['โดนผีหลอกซะแล้ว', 'The ghosts got you']);
   $('over').classList.toggle('win', win);
-  $('over-stats').innerHTML = [['คะแนน', G.score.toLocaleString()], ['ถึง wave', G.wave], ['ปราบผี', G.kills], ['คอมโบสูงสุด', G.bestCombo]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  $('over-stats').innerHTML = [[tr(['คะแนน', 'Score']), G.score.toLocaleString()], [tr(['ถึง wave', 'Wave']), G.wave], [tr(['ปราบผี', 'Kills']), G.kills], [tr(['คอมโบสูงสุด', 'Best combo']), G.bestCombo]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   $('over-notes').textContent = notes.join(' · ');
   $('continue').hidden = !win; show('over');
 }
@@ -92,16 +155,16 @@ export function hud() {
   const p = G.player, w = WEAPONS[p.weapon], a = p.ammo[p.weapon];
   width('hp-fill', p.hp / p.maxHp); set('hp-text', `${Math.ceil(p.hp)} / ${p.maxHp}`);
   set('coins', '🪙 ' + p.coins); set('wave', `WAVE ${G.wave}${G.endless ? ' ∞' : ''}`); set('score', G.score.toLocaleString());
-  set('remain', `ผีเหลือ ${G.left + G.enemies.length + (G.bossPending ? 1 : 0)}`);
-  set('ammo', p.reload > 0 ? 'รีโหลด...' : `${a.mag} / ${a.reserve === Infinity ? '∞' : a.reserve}`); set('gun', w.name);
+  set('remain', `${tr(['ผีเหลือ', 'Ghosts left'])} ${G.left + G.enemies.length + (G.bossPending ? 1 : 0)}`);
+  set('ammo', p.reload > 0 ? tr(['รีโหลด...', 'Reloading...']) : `${a.mag} / ${a.reserve === Infinity ? '∞' : a.reserve}`); set('gun', tr(w.name));
   $('weapons').querySelectorAll('.slot').forEach(b => { b.hidden = !p.ammo[b.dataset.w]; b.classList.toggle('sel', b.dataset.w === p.weapon); });
   const cd = p.skillCd / skillCooldown(p);
   document.querySelectorAll('.cd-skill').forEach(b => { b.style.setProperty('--cd', cd); b.classList.toggle('ready', cd <= 0); });
   document.querySelectorAll('.cd-dash').forEach(b => { b.style.setProperty('--cd', p.dashCd / 1.6); b.classList.toggle('ready', p.dashCd <= 0); });
   const on = G.combo > 1; $('combo').hidden = !on;
   if (on) { set('combo-n', G.combo); set('combo-x', `×${Math.min(COMBO.maxMult, 1 + Math.floor(G.combo / COMBO.step))}`); width('combo-fill', G.comboT / COMBO.window); }
-  const six = p.six7 > 0 ? `67! ดาเมจ ×2 (${p.six7.toFixed(1)})` : '', rap = p.rapid > 0 ? `⚡ ยิงรัว (${p.rapid.toFixed(0)})` : '';
+  const six = p.six7 > 0 ? `67! ${tr(['ดาเมจ', 'Damage'])} ×2 (${p.six7.toFixed(1)})` : '', rap = p.rapid > 0 ? `⚡ ${tr(['ยิงรัว', 'Rapid fire'])} (${p.rapid.toFixed(0)})` : '';
   set('buffs', [six, rap].filter(Boolean).join('  '));
   const b = G.boss && !G.boss.dead ? G.boss : null; $('boss').hidden = !b;
-  if (b) { set('boss-name', b.def.name); width('boss-fill', b.hp / b.maxHp); }
+  if (b) { set('boss-name', tr(b.def.name)); width('boss-fill', b.hp / b.maxHp); }
 }

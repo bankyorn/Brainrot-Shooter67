@@ -1,3 +1,4 @@
+import { tr } from './i18n.js';
 import { ENEMIES, hpScale, MAX_ALIVE } from './config.js';
 import { G, rand, dist, shake, burst, banner } from './state.js';
 import { collide, bound, spawnPoint } from './world.js';
@@ -52,7 +53,7 @@ function king(e, dt, p, d, a) {
   const phase = e.hp > e.maxHp * 0.66 ? 1 : e.hp > e.maxHp * 0.33 ? 2 : 3;
   if (phase !== e.phase) {
     e.phase = phase; e.act = null; e.timer = 1.2; G.foeShots = []; shake(16); sfx('six7');
-    banner(phase === 2 ? 'SIX... SEVEN...' : 'ราชาผีคลั่งแล้ว!', `เฟส ${phase}`);
+    banner(phase === 2 ? 'SIX... SEVEN...' : tr(['ราชาผีคลั่งแล้ว!', 'THE KING SNAPS!']), tr(['เฟส ', 'Phase ']) + phase);
     const n = Math.min(5, MAX_ALIVE - G.enemies.length);
     for (let i = 0; i < n; i++) spawnEnemy(phase === 2 ? 'ghost' : 'kuman', { x: e.x + Math.cos(i * 1.26) * 110, y: e.y + Math.sin(i * 1.26) * 80 });
   }

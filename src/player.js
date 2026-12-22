@@ -1,3 +1,4 @@
+import { tr } from './i18n.js';
 import { HEROES, WEAPONS, WEAPON_KEYS, DASH, GUN_Z, MAP } from './config.js';
 import { G, rand, burst, bleed, stain, lens, floatText, shake, dist, banner, clamp } from './state.js';
 import { input, take } from './input.js';
@@ -66,7 +67,7 @@ function fire(p) {
 function useSkill(p) {
   if (p.skillCd > 0) return;
   p.skillCd = skillCooldown(p);
-  banner(p.hero.skill, '', 0.9);
+  banner(tr(p.hero.skill), '', 0.9);
   if (p.key === 'tungtung') { p.slams = 3; p.slamT = 0; }
   if (p.key === 'tralalero') { p.rush = 1; p.rushHit = new Set(); sfx('dash'); }
   if (p.key === 'bombardiro') p.bombs = { n: 0, t: 0, x: p.x, y: p.y, a: p.angle };
@@ -75,7 +76,7 @@ function slam(p) {
   p.swing = 0.24; p.slams--; p.slamT = 0.27;
   const R = 185; sfx('tung'); shake(9);
   G.booms.push({ x: p.x, y: p.y, r: R, life: 0.35, max: 0.35, ring: true });
-  floatText(p.x, p.y - 120, 'ตุง!', '#ff6fa5', 34);
+  floatText(p.x, p.y - 120, tr(['ตุง!', 'TUNG!']), '#ff3b4e', 34);
   for (const e of [...G.enemies]) {
     const d = dist(e, p);
     if (d < R + e.r) hurtEnemy(e, 38 * damageMult(p), (e.x - p.x) / (d || 1) * 420, (e.y - p.y) / (d || 1) * 420);

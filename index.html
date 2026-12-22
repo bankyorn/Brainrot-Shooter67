@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#050203">
 <title>Brainrot Shooter 67</title>
-<meta name="claude:search" content="Brainrot Shooter 67: เกมยิงผีมุมมองด้านบนแนว zombie shooter เล่นเป็น Tung Tung Tung Sahur เอาตัวรอดจากผีไทย 10 wave เก็บเหรียญ ซื้อปืน และสู้บอส หน้าจอเมนูสีขาวชมพู ฉากมืดหลอนเลือดสาด ฟอนต์มาลี A dark, bloody cartoon top-down ghost shooter game for desktop and touch.">
+<meta name="claude:search" content="Brainrot Shooter 67: เกมยิงผีมุมมองด้านบนแนว zombie shooter เล่นเป็น Tung Tung Tung Sahur เอาตัวรอดจากผีไทย 10 wave เก็บเหรียญ ซื้อปืน และสู้บอส เมนูสีดำแดงเลือด ฉากมืดหลอน สลับภาษาไทย/อังกฤษได้ ฟอนต์มาลี A dark, bloody cartoon top-down ghost shooter game for desktop and touch.">
 <link rel="icon" href="assets/player_tungtung.png">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -22,13 +22,13 @@
     <div id="boss" hidden><span id="boss-name"></span><div class="bar"><i id="boss-fill"></i></div></div>
   </div>
   <div class="tr">
-    <button class="icon" data-act="pause" aria-label="หยุดเกม">❚❚</button><div id="score"></div>
-    <div id="combo" hidden><b id="combo-n"></b> คอมโบ <em id="combo-x"></em><div class="bar"><i id="combo-fill"></i></div></div>
+    <button class="icon" data-act="pause" aria-label="หยุดเกม / Pause">❚❚</button><div id="score"></div>
+    <div id="combo" hidden><b id="combo-n"></b> <span data-en="combo">คอมโบ</span> <em id="combo-x"></em><div class="bar"><i id="combo-fill"></i></div></div>
   </div>
   <div class="bc"><div id="weapons"></div><div><span id="gun"></span> <b id="ammo"></b></div></div>
-  <div class="keys"><span class="cd cd-dash"><b>Space</b> พุ่ง</span><span class="cd cd-skill"><b>E</b> สกิล</span></div>
+  <div class="keys"><span class="cd cd-dash"><b>Space</b> <span data-en="Dash">พุ่ง</span></span><span class="cd cd-skill"><b>E</b> <span data-en="Skill">สกิล</span></span></div>
   <div class="pads">
-    <button class="cd cd-dash" data-act="press:dash">พุ่ง</button><button class="cd cd-skill" data-act="press:skill">สกิล</button>
+    <button class="cd cd-dash" data-act="press:dash" data-en="Dash">พุ่ง</button><button class="cd cd-skill" data-act="press:skill" data-en="Skill">สกิล</button>
   </div>
 </div>
 <div class="stick" id="stick-move"><i></i></div><div class="stick" id="stick-aim"><i></i></div>
@@ -37,37 +37,39 @@
   <section class="screen" id="loading-screen"><p id="loading">กำลังโหลด...</p></section>
 
   <section class="screen" id="menu" hidden>
-    <figure><img class="art" src="assets/menu_background.png" alt="Tung Tung Tung Sahur ถือไม้กลางหมู่บ้านผีสิง"></figure>
-    <div class="col">
-      <h1>Brainrot<br>Shooter <span>67</span></h1>
-      <p id="best"></p>
-      <button class="btn go" data-act="heroes">เริ่มเกม</button>
-      <div class="row"><button class="btn alt" data-act="sound"></button><button class="btn alt" data-act="shake"></button></div>
-      <p class="help desk"><b>WASD</b> เดิน · <b>เมาส์</b> เล็งและยิง · <b>Space</b> พุ่งหลบ<br><b>E / คลิกขวา</b> สกิล · <b>1-4</b> เปลี่ยนปืน · <b>R</b> รีโหลด</p>
-      <p class="help mob">ลากซีกซ้ายของจอเพื่อเดิน<br>ลากซีกขวาเพื่อเล็งและยิง</p>
+    <div class="panel hub">
+      <header>
+        <strong class="logo">Brainrot Shooter <b>67</b></strong>
+        <nav id="tabs">
+          <button data-act="tab:heroes" data-en="Heroes">ตัวละคร</button><button data-act="tab:arsenal" data-en="Arsenal">อาวุธ</button><button data-act="tab:ghosts" data-en="Ghosts">สมุดผี</button><button data-act="tab:settings" data-en="Settings">ตั้งค่า</button>
+        </nav>
+        <button class="lang" data-act="lang" aria-label="Switch language / เปลี่ยนภาษา"><span>ไทย</span><span>EN</span></button>
+      </header>
+      <div class="body" id="tab-body"></div>
+      <footer>
+        <p class="hints desk"><span><kbd>Q</kbd><kbd>E</kbd> <span data-en="Switch tab">เปลี่ยนแท็บ</span></span><span><kbd>←</kbd><kbd>→</kbd> <span data-en="Choose">เลือก</span></span></p>
+        <div class="row"><button class="btn alt" id="endless" data-act="endless">Endless</button><button class="btn go" data-act="start" data-en="Start hunt">เริ่มล่าผี</button></div>
+      </footer>
     </div>
   </section>
 
-  <section class="screen" id="heroes" hidden>
-    <h2>เลือกตัวละคร</h2><div class="grid three" id="hero-list"></div>
-    <div class="row"><button class="btn alt" data-act="menu">กลับ</button><button class="btn go" data-act="start">ลุย!</button><button class="btn purple" id="endless" data-act="endless">Endless</button></div>
-  </section>
-
   <section class="screen over-game" id="shop" hidden>
-    <h2><span id="shop-title"></span> <span class="chip">🪙 <span id="shop-coins"></span></span></h2>
-    <p id="shop-note"></p>
-    <div class="grid" id="shop-list"></div><button class="btn go" data-act="next">wave ถัดไป</button>
+    <div class="panel store">
+      <header><h2 id="shop-title"></h2><span class="chip">🪙 <span id="shop-coins"></span></span></header>
+      <div class="scroll"><p id="shop-note"></p><div class="grid" id="shop-list"></div></div>
+      <footer><button class="btn go" data-act="next" data-en="Next wave">wave ถัดไป</button></footer>
+    </div>
   </section>
 
   <section class="screen over-game" id="pause" hidden>
-    <h2>หยุดเกม</h2><button class="btn go" data-act="resume">เล่นต่อ</button>
-    <div class="row"><button class="btn alt" data-act="sound"></button><button class="btn alt" data-act="shake"></button></div>
-    <button class="btn alt" data-act="menu">ออกไปเมนู</button>
+    <div class="panel box"><h2 data-en="Paused">หยุดเกม</h2><button class="btn go" data-act="resume" data-en="Resume">เล่นต่อ</button>
+    <div class="row"><button class="btn alt" data-act="sound"></button><button class="btn alt" data-act="shake"></button><button class="btn alt" data-act="lang">ไทย / EN</button></div>
+    <button class="btn alt" data-act="menu" data-en="Quit to menu">ออกไปเมนู</button></div>
   </section>
 
   <section class="screen over-game" id="over" hidden>
-    <h2 id="over-title"></h2><p id="over-notes"></p><dl id="over-stats"></dl>
-    <div class="row"><button class="btn go" data-act="retry">เล่นอีกครั้ง</button><button class="btn purple" id="continue" data-act="continue">ไปต่อแบบ Endless</button><button class="btn alt" data-act="menu">เมนู</button></div>
+    <div class="panel box"><h2 id="over-title"></h2><p id="over-notes"></p><dl id="over-stats"></dl>
+    <div class="row"><button class="btn go" data-act="retry" data-en="Play again">เล่นอีกครั้ง</button><button class="btn alt" id="continue" data-act="continue" data-en="Continue in Endless">ไปต่อแบบ Endless</button><button class="btn alt" data-act="menu" data-en="Menu">เมนู</button></div></div>
   </section>
 </main>
 <script type="module" src="src/main.js"></script>
