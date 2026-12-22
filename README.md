@@ -1,5 +1,7 @@
 # Brainrot Shooter 67
 
+### ▶ [Play now / เล่นเลย](https://bankyorn.github.io/Brainrot-Shooter67/)
+
 **[English](#english) | [ภาษาไทย](#ภาษาไทย)**
 
 ![Map select / หน้าเลือกแมป](docs/menu.webp)

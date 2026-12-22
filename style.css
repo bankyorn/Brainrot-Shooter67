@@ -163,3 +163,9 @@ dl { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 34px; } 
 @media (max-height: 480px) { #cancel { right: 250px; top: 58px; } }
 .no-fs .fs { display: none !important; } .icon.fs { margin-right: 8px; } .icon.fs svg { width: 20px; height: 20px; vertical-align: middle; }
 #tip { position: fixed; z-index: 9; left: 50%; top: 18%; transform: translateX(-50%); width: min(88vw, 420px); padding: 14px 18px; border: 1px solid var(--red); border-radius: 10px; background: #14060af2; text-align: center; pointer-events: none; }
+.icon { vertical-align: top; }
+/* จอเตี้ย (มือถือแนวนอน): ย้ายคะแนนกับคอมโบไปซ้ายของปุ่มมุมขวา ไม่ให้ชนสกิล */
+@media (max-height: 480px) { .touch .tr { white-space: nowrap; } .touch #score { position: absolute; right: 112px; top: 2px; } .touch.no-fs #score, .touch.no-fs #combo { right: 60px !important; } .touch #combo { position: absolute; right: 112px; top: 34px; } }
+/* เตี้ยมาก (Safari ที่มีแถบแท็บ): ย่อชุดปุ่ม */
+@media (max-height: 350px) { .touch .pads { transform: scale(.8); transform-origin: 100% 100%; bottom: calc(4px + env(safe-area-inset-bottom)); } .touch .bc { bottom: 4px; } #cancel { width: 50px; height: 50px; top: 52px; } }
+@media (max-height: 480px) { .touch #boss { width: 27vw; font-size: 14px; line-height: 1.3; } .touch #boss .bar { height: 11px; } .touch #combo { font-size: 13px; } .touch #combo b { font-size: 25px; } .touch #score { font-size: 20px; } }
