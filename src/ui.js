@@ -21,7 +21,7 @@ export function show(id) {
 export function loading() { $('loading').textContent = tr(MAPS[save.map].name) + '...'; show('loading-screen'); $('loading-screen').hidden = false; }
 export function initUI(actions) {
   const flip = k => () => { save[k] = !save[k]; store(); toggles(); if (G.mode === 'menu') draw(); };
-  const acts = { ...actions, sound: flip('sound'), shake: flip('shake'), tab: openTab, pick, hero: pickHero, buy, own, equip,
+  const acts = { ...actions, sound: flip('sound'), shake: flip('shake'), lock: flip('lock'), tab: openTab, pick, hero: pickHero, buy, own, equip,
     lang: () => { setLang(save.lang === 'en' ? 'th' : 'en'); toggles(); if (G.mode === 'menu') draw(); } };
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-act]');
@@ -47,6 +47,7 @@ export function initUI(actions) {
 const onOff = v => tr(v ? ['เปิด', 'On'] : ['ปิด', 'Off']);
 function toggles() {
   document.querySelectorAll('.box [data-act=sound]').forEach(b => { b.textContent = tr(['เสียง: ', 'Sound: ']) + onOff(save.sound); });
+  document.querySelectorAll('.box [data-act=lock]').forEach(b => { b.textContent = tr(['ล็อกเป้า: ', 'Lock-on: ']) + onOff(save.lock); });
   document.querySelectorAll('.box [data-act=shake]').forEach(b => { b.textContent = tr(['จอสั่น: ', 'Shake: ']) + onOff(save.shake); });
 }
 
@@ -130,10 +131,10 @@ function draw() {
   if (tab === 'settings') {
     const row = (act, name, on) => `<button class="set" data-act="${act}" aria-pressed="${on}"><span>${name}</span><b>${onOff(on)}</b></button>`;
     const key = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
-    el.innerHTML = `<div class="settings"><section><h2>${tr(['ตั้งค่า', 'Settings'])}</h2>${row('sound', tr(['เสียง', 'Sound']), save.sound)}${row('shake', tr(['จอสั่น', 'Screen shake']), save.shake)}
+    el.innerHTML = `<div class="settings"><section><h2>${tr(['ตั้งค่า', 'Settings'])}</h2>${row('sound', tr(['เสียง', 'Sound']), save.sound)}${row('shake', tr(['จอสั่น', 'Screen shake']), save.shake)}${row('lock', tr(['ล็อกเป้าอัตโนมัติ', 'Auto lock-on']), save.lock)}
       <button class="set" data-act="lang"><span>ภาษา / Language</span><b>${tr(['ไทย', 'English'])}</b></button></section>
       <section><h2>${tr(['วิธีเล่น', 'Controls'])}</h2><dl class="keys-list">${document.body.classList.contains('touch')
-        ? key(tr(['ลากซีกซ้าย', 'Drag left side']), tr(['เดิน', 'Move'])) + key(tr(['ลากซีกขวา', 'Drag right side']), tr(['เล็งและยิง', 'Aim and fire'])) + key(tr(['กดปุ่มหมัดค้าง', 'Hold the fist']), tr(['ยิงผีใกล้สุด', 'Auto-aim fire'])) + key(tr(['แตะรูปปืน', 'Tap a weapon']), tr(['เปลี่ยนปืน', 'Switch']))
+        ? key(tr(['ลากซีกซ้าย', 'Drag left side']), tr(['เดิน', 'Move'])) + key(tr(['ลากซีกขวา', 'Drag right side']), tr(['เล็งและยิง', 'Aim and fire'])) + key(tr(['กดปุ่มหมัดค้าง', 'Hold the fist']), tr(save.lock ? ['ยิงผีใกล้สุด', 'Fire at the nearest ghost'] : ['ยิงไปทางที่หัน', 'Fire where you face'])) + key(tr(['แตะรูปปืน', 'Tap a weapon']), tr(['เปลี่ยนปืน', 'Switch']))
         : key('WASD', tr(['เดิน', 'Move'])) + key(tr(['เมาส์', 'Mouse']), tr(['เล็งและยิง', 'Aim and fire'])) + key('Space', tr(['พุ่งหลบ', 'Dash'])) + key('Q · E · F', tr(['สกิล 1 · 2 · ท่าไม้ตาย', 'Skill 1 · 2 · ultimate'])) + key('1-8', tr(['เปลี่ยนปืน', 'Switch weapon'])) + key('R', tr(['รีโหลด', 'Reload'])) + key('Esc', tr(['หยุดเกม', 'Pause']))}</dl></section></div>`;
     // เครดิตเสียงตามสัญญาอนุญาต CC-BY
     el.insertAdjacentHTML('beforeend', `<details class="credits"><summary>${tr(['เครดิตเสียง', 'Sound credits'])}</summary><p>${tr(['เสียงอัดจริงจากชุดเสียงของเกม C-Dogs SDL นำมาผสมและปรับแต่ง', 'Real recordings from the C-Dogs SDL sound set, mixed and edited.'])}<br>CC-BY 3.0 / 4.0: Michel Baradari, OnlyTheGhosts, RSilveira_88, Autistic Lucario, Snapper4298, kantouth, spookymodem, Blender Foundation, morganpurkis, toxicwafflezz, CGEffex, kMoon, juskiddink, swuing, ceberation, EminYILDIRIM, Eelke<br>${tr(['เพลง', 'Music'])}: The 9th Circle, Joth (CC0)</p></details>`);

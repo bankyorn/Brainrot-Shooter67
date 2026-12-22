@@ -324,6 +324,10 @@ export function render(W, H) {
     ctx.strokeStyle = b.ring ? '#ffe08a' : '#ffd08a'; ctx.lineWidth = 12 * (1 - k) + 1; ctx.beginPath(); ctx.arc(b.x, b.y, b.r * (0.25 + 0.75 * k), 0, 7); ctx.stroke();
   }
   for (const q of G.parts) { ctx.globalAlpha = q.life / q.max; glow(q.x, q.y, q.size * (0.4 + 0.6 * q.life / q.max), q.color); }
+  if (p.target && !p.target.dead) { // กรอบล็อกเป้า
+    const e = p.target, r = e.r + 14 + Math.sin(G.t * 8) * 2; ctx.strokeStyle = '#ff2038'; ctx.lineWidth = 3;
+    for (let i = 0; i < 4; i++) { const a = i * 1.5708 + G.t * 1.5; ctx.beginPath(); ctx.ellipse(e.x, e.y, r, r * 0.5, 0, a, a + 0.9); ctx.stroke(); }
+  }
   for (const t of G.texts) { ctx.globalAlpha = Math.min(1, t.life * 3); text(t.text, t.x, t.y, t.size, t.color, 4); }
   ctx.globalAlpha = 1;
 

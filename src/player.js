@@ -5,6 +5,7 @@ import { input, take } from './input.js';
 import { collide, bound, inWater } from './world.js';
 import { hurtEnemy, explode, lob } from './projectiles.js';
 import { sfx, hold } from './audio.js';
+import { save } from './save.js';
 import { useSkill } from './skills.js';
 import { MAPS } from './config.js';
 
@@ -67,7 +68,8 @@ function fire(p) {
   }
   if (w.lob) {
     let r = w.range * 0.7;
-    if (!input.touch) r = clamp(Math.hypot(input.sx / G.cam.zoom + G.cam.x - p.x, input.sy / G.cam.zoom + G.cam.y - p.y), 90, w.range);
+    if (p.target) r = clamp(dist(p.target, p), 90, w.range);
+    else if (!input.touch) r = clamp(Math.hypot(input.sx / G.cam.zoom + G.cam.x - p.x, input.sy / G.cam.zoom + G.cam.y - p.y), 90, w.range);
     lob('pestle', p.x, p.y, clamp(p.x + Math.cos(p.angle) * r, 0, MAP.w), clamp(p.y + Math.sin(p.angle) * r, 0, MAP.h), 0.35 + r / 900, { r: w.blast, dmg: w.dmg * mult });
     p.flash = 0.05; shake(w.shake); sfx('mortar'); if (a.mag === 0) startReload(p);
     return;
@@ -120,16 +122,19 @@ export function updatePlayer(dt) {
   for (const k of ['cool', 'dashCd', 'shield', 'haste', 'inv', 'hurt', 'rapid', 'six7', 'swing', 'flash', 'slow', 'hide', 'revving']) p[k] = Math.max(0, (p[k] || 0) - dt);
   p.cds = p.cds.map(c => Math.max(0, c - dt));
   if ((p.trailT -= dt) <= 0) { p.trailT = 0.2; p.trail.push({ x: p.x, y: p.y, hp: p.hp }); if (p.trail.length > 20) p.trail.shift(); } // จำทางไว้ให้ท่าย้อนเวลา
+  p.target = null;
   p.recoil *= Math.exp(-14 * dt);
   if (input.touch) {
-    // ปุ่มโจมตีและสกิลเล็งผีตัวใกล้ที่สุดให้เองถ้าไม่ได้ลากเล็ง
-    const auto = input.aim === null && (input.auto || ['skill0', 'skill1', 'skill2'].some(k => input.pressed.has(k))) && nearest(p);
+    // ล็อกเป้า (เปิดในตั้งค่า): หันหาผีใกล้สุดให้เองถ้าไม่ได้ลากเล็ง ถ้าปิดจะยิงไปทางที่หันอยู่
+    const auto = save.lock && input.aim === null && (input.auto || ['skill0', 'skill1', 'skill2'].some(k => input.pressed.has(k))) && nearest(p);
+    p.target = auto || null;
     if (auto) p.angle = Math.atan2(auto.y - p.y, auto.x - p.x);
     else if (input.aim !== null) p.angle = input.aim;
     else if (input.mx || input.my) p.angle = Math.atan2(input.my, input.mx);
   } else {
     const c = G.cam;
-    p.angle = Math.atan2(input.sy / c.zoom + c.y - (p.y - GUN_Z), input.sx / c.zoom + c.x - p.x);
+    p.target = save.lock ? nearest(p) : null;
+    p.angle = p.target ? Math.atan2(p.target.y - p.y, p.target.x - p.x) : Math.atan2(input.sy / c.zoom + c.y - (p.y - GUN_Z), input.sx / c.zoom + c.x - p.x);
   }
   WEAPON_KEYS.forEach((k, i) => { if (take('w' + i)) setWeapon(p, k); });
   if (take('next')) cycle(p, 1);

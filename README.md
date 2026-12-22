@@ -32,12 +32,14 @@ Then open http://localhost:8000. Opening `index.html` directly will not work; th
 | | Desktop | Mobile |
 |---|---|---|
 | Move | WASD / arrow keys | Drag the left side |
-| Aim and fire | Mouse | Hold the fist button to auto-aim, or drag to aim |
+| Aim and fire | Mouse | Hold the fist button to fire, drag to aim |
 | Dash | Space | Dash button |
 | Skill 1 / 2 / ultimate | Q / E / F (or right click) | Skill buttons |
 | Switch weapon | 1-8 / mouse wheel | Tap the weapon |
 | Reload | R | Automatic |
 | Pause | Esc | Pause button |
+
+Auto lock-on aims at the nearest ghost for you. It is off by default; turn it on in Settings or the pause menu.
 
 ### Maps
 
@@ -85,12 +87,14 @@ python3 -m http.server 8000
 | | คอมพิวเตอร์ | มือถือ |
 |---|---|---|
 | เดิน | WASD / ลูกศร | ลากซีกซ้ายของจอ |
-| เล็งและยิง | เมาส์ | กดปุ่มหมัดค้างให้เล็งเอง หรือลากเพื่อเล็ง |
+| เล็งและยิง | เมาส์ | กดปุ่มหมัดค้างเพื่อยิง ลากเพื่อเล็ง |
 | พุ่งหลบ | Space | ปุ่มพุ่ง |
 | สกิล 1 / 2 / ท่าไม้ตาย | Q / E / F (หรือคลิกขวา) | ปุ่มสกิล |
 | เปลี่ยนปืน | 1-8 / ล้อเมาส์ | แตะรูปปืน |
 | รีโหลด | R | อัตโนมัติ |
 | หยุดเกม | Esc | ปุ่มหยุด |
+
+ล็อกเป้าอัตโนมัติจะเล็งผีตัวใกล้สุดให้ ปิดไว้เป็นค่าเริ่มต้น เปิดได้ในหน้าตั้งค่าหรือหน้าหยุดเกม
 
 ### แมป
 
