@@ -10,36 +10,36 @@ export const HEROES = {
     skill: ['ตุง ตุง ตุง!', 'TUNG TUNG TUNG!'], desc: ['ฟาดไม้ 3 จังหวะ กระแทกผีรอบตัว', 'Three bat slams that crush every ghost around you.'], cd: 12 },
   tralalero: { bio: ['ฉลามใส่รองเท้าผ้าใบที่วิ่งเร็วกว่าความตาย เลือดน้อย แต่จับตัวไม่ทัน', 'A shark in sneakers who outruns death itself. Fragile, but good luck catching him.'],
     name: 'Tralalero Tralala', sprite: 'player_tralalero', h: 82, hp: 80, speed: 265,
-    skill: 'Sneaker Rush', desc: ['พุ่งชนทะลุฝูงผี ไม่โดนดาเมจ', 'Charge straight through the horde without taking damage.'], cd: 12, lock: ['ผ่าน wave 5', 'Clear wave 5'] },
+    skill: 'Sneaker Rush', desc: ['พุ่งชนทะลุฝูงผี ไม่โดนดาเมจ', 'Charge straight through the horde without taking damage.'], cd: 12, lock: ['ผ่าน wave 3 ที่หมู่บ้านผีดุ', 'Clear wave 3 in Haunted Village'] },
   bombardiro: { bio: ['ครึ่งจระเข้ครึ่งเครื่องบินทิ้งระเบิด ช้าแต่อึด และไม่เคยถามก่อนทิ้ง', 'Half crocodile, half bomber. Slow, tough, and never asks before dropping.'],
     name: 'Bombardiro Crocodilo', sprite: 'player_bombardiro', h: 80, hp: 140, speed: 180,
-    skill: 'Air Strike', desc: ['ทิ้งระเบิดเป็นแนวยาว', 'Carpet-bomb a long line in front of you.'], cd: 12, lock: ['ชนะบอส wave 10 ที่หมู่บ้านผีดุ', 'Beat the wave 10 boss in Haunted Village'] },
+    skill: 'Air Strike', desc: ['ทิ้งระเบิดเป็นแนวยาว', 'Carpet-bomb a long line in front of you.'], cd: 12, lock: ['ผ่าน wave 5 ที่หมู่บ้านผีดุ', 'Clear wave 5 in Haunted Village'] },
   ballerina: { bio: ['นักบัลเลต์หัวถ้วยกาแฟที่เต้นอยู่บนเวทีร้าง ผู้ชมทุกคนตายไปนานแล้ว', 'A coffee-cup ballerina still dancing on an empty stage. Her audience died long ago.'],
     name: 'Ballerina Cappuccina', sprite: 'player_ballerina', h: 104, hp: 75, speed: 255,
-    skill: 'Danse Macabre', desc: ['หมุนตัวฟันผีรอบทิศ 2 วินาที เดินไปด้วยได้', 'Spin for 2 seconds and shred everything close to you.'], cd: 12, lock: ['ผ่าน wave 5 ที่ป่าช้าวัดร้าง', 'Clear wave 5 in Temple Graveyard'] },
+    skill: 'Danse Macabre', desc: ['หมุนตัวฟันผีรอบทิศ 2 วินาที เดินไปด้วยได้', 'Spin for 2 seconds and shred everything close to you.'], cd: 12, lock: ['ผ่าน wave 3 ที่ป่าช้าวัดร้าง', 'Clear wave 3 in Temple Graveyard'] },
   patapim: { bio: ['ครึ่งลิงครึ่งต้นไม้ รากของเขาหยั่งลงไปถึงหลุมศพทุกหลุม', 'Half monkey, half tree. His roots reach down into every grave.'],
     name: 'Brr Brr Patapim', sprite: 'player_patapim', h: 104, hp: 160, speed: 178,
-    skill: 'Root Trap', desc: ['รากไม้พุ่งตรึงผีทั้งจอ 3 วินาที', 'Roots burst up and pin every ghost on screen for 3 seconds.'], cd: 14, lock: ['ผ่าน wave 5 ที่โรงพยาบาลร้าง', 'Clear wave 5 in Dead Hospital'] },
+    skill: 'Root Trap', desc: ['รากไม้พุ่งตรึงผีทั้งจอ 3 วินาที', 'Roots burst up and pin every ghost on screen for 3 seconds.'], cd: 14, lock: ['ผ่าน wave 3 ที่โรงพยาบาลร้าง', 'Clear wave 3 in Dead Hospital'] },
   lirili: { bio: ['ช้างกระบองเพชรใส่รองเท้าแตะ เดินช้าเพราะเวลารอเขาอยู่', 'A cactus elephant in sandals. He walks slowly because time waits for him.'],
     name: 'Lirilì Larilà', sprite: 'player_lirili', h: 100, hp: 125, speed: 192,
-    skill: 'Time Stop', desc: ['หยุดเวลา 3 วินาที ผีและกระสุนค้างกลางอากาศ', 'Freeze ghosts and their bullets in place for 3 seconds.'], cd: 16, lock: ['ผ่าน wave 5 ที่งานวัดสยอง', 'Clear wave 5 in Midnight Carnival'] },
+    skill: 'Time Stop', desc: ['หยุดเวลา 3 วินาที ผีและกระสุนค้างกลางอากาศ', 'Freeze ghosts and their bullets in place for 3 seconds.'], cd: 16, lock: ['ผ่าน wave 3 ที่งานวัดสยอง', 'Clear wave 3 in Midnight Carnival'] },
   assassino: { bio: ['นินจาถ้วยกาแฟ ไม่มีใครเคยเห็นหน้า เพราะคนที่เห็นไม่รอด', 'A coffee-cup ninja. Nobody who saw his face lived to describe it.'],
     name: 'Cappuccino Assassino', sprite: 'player_assassino', h: 98, hp: 80, speed: 248,
-    skill: 'Shadow Step', desc: ['หายตัว 3 วินาที นัดถัดไปแรง 5 เท่า', 'Vanish for 3 seconds. Your next shot deals 5x damage.'], cd: 12, lock: ['ผ่าน wave 5 ที่บึงบัวเลือด', 'Clear wave 5 in Blood Lotus Swamp'] },
+    skill: 'Shadow Step', desc: ['หายตัว 3 วินาที นัดถัดไปแรง 5 เท่า', 'Vanish for 3 seconds. Your next shot deals 5x damage.'], cd: 12, lock: ['ผ่าน wave 3 ที่บึงบัวเลือด', 'Clear wave 3 in Blood Lotus Swamp'] },
   bananini: { bio: ['ลิงในเปลือกกล้วยที่ยิ้มตลอดเวลา แม้ตอนที่ไม่มีอะไรน่ายิ้มเลย', 'A chimp in a banana peel who never stops grinning, even when he should.'],
     name: 'Chimpanzini Bananini', sprite: 'player_bananini', h: 98, hp: 105, speed: 220,
-    skill: 'Banana Barrage', desc: ['ขว้างกล้วยระเบิด 10 ลูกรอบตัว', 'Hurl 10 exploding bananas around you.'], cd: 12, lock: ['ฆ่าผีสะสมครบ 300 ตัว', 'Kill 300 ghosts in total'] },
+    skill: 'Banana Barrage', desc: ['ขว้างกล้วยระเบิด 10 ลูกรอบตัว', 'Hurl 10 exploding bananas around you.'], cd: 12, lock: ['ฆ่าผีสะสมครบ 100 ตัว', 'Kill 100 ghosts in total'] },
 };
 
 export const WEAPONS = {
   pistol:  { name: ['ปืนพก', 'Pistol'], sprite: 'weapon_pistol', w: 40, dmg: 12, rate: 4, mag: 12, reserve: Infinity, reload: 0.9, speed: 820, spread: 0.03, pellets: 1, range: 700, price: 0, shake: 1.5, knock: 60 },
-  smg:     { name: ['ปืนกล', 'SMG'], sprite: 'weapon_smg', w: 58, dmg: 9, rate: 11, mag: 40, reserve: 240, reload: 1.3, speed: 900, spread: 0.09, pellets: 1, range: 700, price: 150, shake: 1.5, knock: 35 },
-  shotgun: { name: ['ลูกซอง', 'Shotgun'], sprite: 'weapon_shotgun', w: 72, dmg: 9, rate: 1.3, mag: 6, reserve: 42, reload: 1.4, speed: 800, spread: 0.2, pellets: 7, range: 380, price: 250, shake: 5, knock: 130 },
-  saw:     { name: ['เลื่อยไฟฟ้า', 'Chainsaw'], sprite: 'weapon_chainsaw', w: 86, dmg: 11, rate: 10, mag: 120, reserve: 360, reload: 1.2, speed: 0, spread: 0, pellets: 1, range: 95, price: 200, shake: 2.5, knock: 45, melee: true },
-  crossbow:{ name: ['หน้าไม้ลงอาคม', 'Cursed Crossbow'], sprite: 'weapon_crossbow', w: 84, dmg: 62, rate: 1.7, mag: 5, reserve: 50, reload: 1.3, speed: 1100, spread: 0, pellets: 1, range: 1000, price: 300, shake: 3, knock: 160, pierce: true },
-  flame:   { name: ['ปืนพ่นไฟ', 'Flamethrower'], sprite: 'weapon_flamethrower', w: 88, dmg: 4, rate: 18, mag: 90, reserve: 360, reload: 1.6, speed: 430, spread: 0.13, pellets: 1, range: 270, price: 400, shake: 0.6, knock: 10, pierce: true, flame: true },
-  bazooka: { name: ['บาซูก้ารองเท้าแตะ', 'Slipper Bazooka'], sprite: 'weapon_slipper_bazooka', w: 84, dmg: 90, rate: 0.8, mag: 3, reserve: 15, reload: 1.8, speed: 520, spread: 0, pellets: 1, range: 800, price: 500, shake: 6, knock: 0, blast: 115 },
-  mortar:  { name: ['ครกส้มตำ', 'Som Tam Mortar'], sprite: 'weapon_mortar', w: 74, dmg: 150, rate: 0.7, mag: 2, reserve: 16, reload: 1.7, speed: 0, spread: 0, pellets: 1, range: 520, price: 600, shake: 8, knock: 0, blast: 165, lob: true },
+  smg:     { name: ['ปืนกล', 'SMG'], sprite: 'weapon_smg', w: 58, dmg: 9, rate: 11, mag: 40, reserve: 240, reload: 1.3, speed: 900, spread: 0.09, pellets: 1, range: 700, price: 90, shake: 1.5, knock: 35 },
+  shotgun: { name: ['ลูกซอง', 'Shotgun'], sprite: 'weapon_shotgun', w: 72, dmg: 9, rate: 1.3, mag: 6, reserve: 42, reload: 1.4, speed: 800, spread: 0.2, pellets: 7, range: 380, price: 150, shake: 5, knock: 130 },
+  saw:     { name: ['เลื่อยไฟฟ้า', 'Chainsaw'], sprite: 'weapon_chainsaw', w: 86, dmg: 11, rate: 10, mag: 120, reserve: 360, reload: 1.2, speed: 0, spread: 0, pellets: 1, range: 95, price: 120, shake: 2.5, knock: 45, melee: true },
+  crossbow:{ name: ['หน้าไม้ลงอาคม', 'Cursed Crossbow'], sprite: 'weapon_crossbow', w: 84, dmg: 62, rate: 1.7, mag: 5, reserve: 50, reload: 1.3, speed: 1100, spread: 0, pellets: 1, range: 1000, price: 180, shake: 3, knock: 160, pierce: true },
+  flame:   { name: ['ปืนพ่นไฟ', 'Flamethrower'], sprite: 'weapon_flamethrower', w: 88, dmg: 4, rate: 18, mag: 90, reserve: 360, reload: 1.6, speed: 430, spread: 0.13, pellets: 1, range: 270, price: 240, shake: 0.6, knock: 10, pierce: true, flame: true },
+  bazooka: { name: ['บาซูก้ารองเท้าแตะ', 'Slipper Bazooka'], sprite: 'weapon_slipper_bazooka', w: 84, dmg: 90, rate: 0.8, mag: 3, reserve: 15, reload: 1.8, speed: 520, spread: 0, pellets: 1, range: 800, price: 300, shake: 6, knock: 0, blast: 115 },
+  mortar:  { name: ['ครกส้มตำ', 'Som Tam Mortar'], sprite: 'weapon_mortar', w: 74, dmg: 150, rate: 0.7, mag: 2, reserve: 16, reload: 1.7, speed: 0, spread: 0, pellets: 1, range: 520, price: 360, shake: 8, knock: 0, blast: 165, lob: true },
 };
 export const WEAPON_KEYS = Object.keys(WEAPONS);
 
@@ -134,3 +134,7 @@ export function levelInfo(xp) {
   while (xp >= need) { xp -= need; lv++; need = Math.round(need * 1.25 / 100) * 100; }
   return { lv, xp, need };
 }
+
+// ราคาปลดล็อกถาวรจากหน้าหลัก จ่ายด้วยเหรียญสะสมข้ามรอบ
+export const HERO_PRICE = { tungtung: 0, tralalero: 200, ballerina: 300, patapim: 300, lirili: 400, assassino: 400, bananini: 500, bombardiro: 600 };
+export const ownPrice = k => (WEAPONS[k].price || 0) * 2;

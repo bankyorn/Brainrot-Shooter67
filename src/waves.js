@@ -38,7 +38,7 @@ export function updateWave(dt) {
     G.clearT += dt;
     for (const i of G.items) i.pull = true; // ดูดของที่เหลือให้หมด
     if (G.clearT > 1.8) {
-      G.player.coins += 30 + 10 * G.wave;
+      G.player.coins += 30 + 10 * G.wave; G.earned += 30 + 10 * G.wave;
       return G.wave === FINAL_WAVE && !G.endless ? 'win' : 'shop';
     }
   }
@@ -85,7 +85,7 @@ export function updateItems(dt) {
     if (i.pull || (d < 110 && i.t > 0.3)) { const s = i.pull ? 1100 : 460; const k = Math.min(1, s * dt / (d || 1)); i.x += (p.x - i.x) * k; i.y += (p.y - i.y) * k; }
     if (d < 30 && i.t > 0.2) {
       i.dead = true;
-      if (i.kind === 'coin') { p.coins += i.value; sfx('coin'); }
+      if (i.kind === 'coin') { p.coins += i.value; G.earned += i.value; sfx('coin'); }
       if (i.kind === 'heart') { p.hp = Math.min(p.maxHp, p.hp + i.value); sfx('heal'); floatText(p.x, p.y - 100, '+' + i.value, '#7dff8a', 20); }
       if (i.kind === 'ammo') { refillAmmo(p, i.value); sfx('reload'); floatText(p.x, p.y - 100, tr(['+กระสุน', '+Ammo']), '#c5e07a', 18); }
       if (i.kind === 'rapid') { p.rapid = i.value; sfx('heal'); floatText(p.x, p.y - 100, tr(['ยิงรัว!', 'Rapid fire!']), '#ffe14d', 22); }

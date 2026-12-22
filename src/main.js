@@ -1,7 +1,7 @@
 import { tr } from './i18n.js';
 import { G, bleed, lens, stain } from './state.js';
 import { initInput, readInput, take, releaseAll, setTouch, input } from './input.js';
-import { newPlayer, updatePlayer } from './player.js';
+import { giveWeapon, newPlayer, updatePlayer } from './player.js';
 import { updateShots, updateFx } from './projectiles.js';
 import { updateEnemies, spawnEnemy } from './enemies.js';
 import { startWave, updateWave, updateItems } from './waves.js';
@@ -30,7 +30,9 @@ async function start(endless = false) {
   try { await loadStage(save.map, save.hero); } finally { busy = false; }
   G.map = save.map; setMap(G.map); releaseAll();
   Object.assign(G, { player: newPlayer(save.hero), enemies: [], shots: [], foeShots: [], items: [], parts: [], texts: [], zones: [], booms: [], gibs: [], stains: [], lens: [], lobs: [], freeze: 0, boss: null, bolt: 0, wipe: true,
-    score: 0, banked: 0, kills: 0, combo: 0, comboT: 0, bestCombo: 0, endless, shake: 0, mode: 'play' });
+    score: 0, banked: 0, earned: 0, paid: 0, kills: 0, combo: 0, comboT: 0, bestCombo: 0, endless, shake: 0, mode: 'play' });
+  for (const k of save.guns) if (k !== 'pistol') giveWeapon(G.player, k); // อาวุธที่ซื้อถาวรติดตัวทุกรอบ
+  G.player.weapon = save.guns.includes(save.gun) ? save.gun : 'pistol';
   deathT = 0; follow(0, true); ui.show(null); startWave(1);
 }
 function nextWave() {
@@ -41,8 +43,9 @@ function resume() { if (G.mode === 'pause') { G.mode = 'play'; releaseAll(); ui.
 function record() {
   const notes = [];
   const old = save.seen, total = Object.values(old).reduce((a, b) => a + b, 0);
-  if (total >= 300 && unlock('bananini')) notes.push(opened('bananini'));
+  if (total >= 100 && unlock('bananini')) notes.push(opened('bananini'));
   if (G.score > save.best) { save.best = G.score; notes.push(tr(['สถิติใหม่!', 'New record!'])); }
+  save.bank += G.earned - G.paid; G.paid = G.earned;
   save.xp += G.score - G.banked; G.banked = G.score;
   save.bestWave = Math.max(save.bestWave, G.wave); store();
   return notes;
@@ -56,6 +59,7 @@ function finish(win) {
     if (G.map === 'village' && unlock('bombardiro')) notes.push(opened('bombardiro'));
     if (!save.endless) { save.endless = true; store(); notes.push(tr(['ปลดล็อกโหมด Endless', 'Unlocked Endless mode'])); }
   }
+  if (G.earned) notes.push(tr([`ได้ 🪙 ${G.earned} เข้ากระเป๋า`, `🪙 ${G.earned} added to your wallet`]));
   ui.result(win, notes); if (win) sfx('drum');
 }
 function update(dt) {
@@ -71,9 +75,9 @@ function update(dt) {
   follow(dt); tension(dt, !!G.boss && !G.boss.dead, G.player.hp / G.player.maxHp);
   if (r === 'win') finish(true);
   if (r === 'shop') {
-    const h = MAPS[G.map].hero, fresh = G.wave >= 5 && unlock(h); save.cleared[G.map] = Math.max(save.cleared[G.map] || 0, G.wave); hush();
+    const h = MAPS[G.map].hero, fresh = G.wave >= 3 && unlock(h); save.cleared[G.map] = Math.max(save.cleared[G.map] || 0, G.wave); hush();
     G.mode = 'shop'; G.banner = null; releaseAll(); ui.shop(fresh ? opened(h) + tr([' เลือกเล่นได้ในรอบถัดไป', ' for your next run']) : '');
-    const n = record(); if (n.length && !fresh) document.getElementById('shop-note').textContent = n.join(' · ');
+    const n = record(); if (G.map === 'village' && G.wave >= 5 && unlock('bombardiro')) n.push(opened('bombardiro')); if (n.length) document.getElementById('shop-note').textContent = [document.getElementById('shop-note').textContent, ...n].filter(Boolean).join(' · ');
   }
 }
 function frame(now) {

@@ -144,3 +144,4 @@ dl { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 34px; } 
 @media (max-height: 480px) { .slot { width: 46px; height: 34px; padding: 3px; border-width: 2px; } }
 @media (max-width: 720px) { #menu[data-tab=maps] .frame { font-size: 12px; white-space: nowrap; } }
 #tab-body > .credits, .credits { grid-column: 1 / -1; color: var(--mute); font-size: 14px; max-width: 70ch; } .credits summary { cursor: pointer; padding: 10px 0; }
+.own { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 10px 0; } .own .btn { padding: 8px 18px; border-color: var(--red); background: #4a000b; } .own .btn:disabled { border-color: var(--line); background: #150b0d; opacity: .75; cursor: default; } .purse { color: var(--mute); font-size: 15px; white-space: nowrap; }
