@@ -4,6 +4,7 @@ import { G, clamp, dist, rand, burst, floatText, shake, banner } from './state.j
 import { tr } from './i18n.js';
 import { hurtEnemy, lob } from './projectiles.js';
 import { damageMult, ult } from './player.js';
+import { input } from './input.js';
 import { sfx } from './audio.js';
 import { collide, bound } from './world.js';
 
@@ -29,6 +30,14 @@ function line(p, len, w, dmg, knock, extra) {
 }
 const shot = (p, kind, a, speed, life, dmg, o = {}) => G.shots.push({ kind, x: p.x + Math.cos(a) * 20, y: p.y + Math.sin(a) * 20, z: GUN_Z, a, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, life, dmg: dmg * damageMult(p), knock: 120, blast: 0, pierce: true, through: true, wide: 14, ...o });
 const move = (p, x, y) => { p.x = clamp(x, 0, MAP.w); p.y = clamp(y, 0, MAP.h); for (let i = 0; i < 3; i++) collide(p, p.r); bound(p, p.r); };
+// ระยะจุดตกของสกิล: ลากเล็ง > เป้าที่ล็อก > ตำแหน่งเมาส์
+function reach(p, max, min = 80) {
+  if (p.aimK != null) return Math.max(min, max * p.aimK);
+  if (p.target) return clamp(dist(p.target, p), min, max);
+  if (input.touch) return max * 0.65;
+  const c = G.cam; return clamp(Math.hypot(input.sx / c.zoom + c.x - p.x, input.sy / c.zoom + c.y - p.y), min, max);
+}
+const at = (p, d) => [clamp(p.x + Math.cos(p.angle) * d, 0, MAP.w), clamp(p.y + Math.sin(p.angle) * d, 0, MAP.h)];
 const heal = (p, n) => { p.hp = Math.min(p.maxHp, p.hp + n); floatText(p.x, p.y - 110, '+' + Math.round(n), '#6dff8a', 22); };
 
 const EXTRA = {
@@ -46,10 +55,10 @@ const EXTRA = {
     { name: ['ปืนหัวเครื่อง', 'Nose Cannon'], cd: 5, desc: ['สาดกระสุนหนัก 11 นัดเป็นพัด', 'Spray 11 heavy rounds in a fan.'], icon: '<path d="M4 20h22v8H4ZM30 8l14-4-10 14ZM32 21h13v6H32ZM30 40l14 4-10-14Z"/>',
       use: p => { sfx('shotgun'); sfx('smg'); shake(9); for (let i = -5; i <= 5; i++) shot(p, 'slug', p.angle + i * 0.085, 900, 0.6, 19, { through: false, wide: 4, knock: 200 }); } },
     { name: ['นาปาล์ม', 'Napalm'], cd: 9, desc: ['ทิ้งระเบิดเพลิง 3 ลูก เผาผีต่อเนื่อง', 'Drop 3 firebombs that leave ghosts burning.'], icon: '<path d="M25 3c2 10 15 14 15 27a16 16 0 0 1-32 0c0-8 5-12 7-18 3 3 4 6 4 9 5-4 7-10 6-18Z"/>',
-      use: p => { sfx('mortar'); for (let i = 0; i < 3; i++) { const r = 130 + i * 95; lob('bomb', p.x, p.y, clamp(p.x + Math.cos(p.angle) * r, 0, MAP.w), clamp(p.y + Math.sin(p.angle) * r, 0, MAP.h), 0.4 + i * 0.14, { r: 105, dmg: 45 * damageMult(p), burn: 4 }); } } }],
+      use: p => { sfx('mortar'); const [x, y] = at(p, reach(p, 400)); for (let i = 0; i < 3; i++) { const a = p.angle + i * 2.094; lob('bomb', p.x, p.y, x + Math.cos(a) * 62, y + Math.sin(a) * 62, 0.4 + i * 0.14, { r: 105, dmg: 45 * damageMult(p), burn: 4 }); } } }],
   ballerina: [
     { name: ['กร็องเฌอเต', 'Grand Jeté'], cd: 4, desc: ['กระโดดพุ่งผ่านฝูงผี ฟันทุกตัวตามทาง', 'Leap through the crowd and cut everything on the way.'], icon: '<circle cx="31" cy="9" r="5"/><path d="M4 26c10 2 14-6 23-10l6 4c-3 6-6 9-10 11l21 9-2 4-26-8C11 34 6 31 4 26Z"/>',
-      use: p => { sfx('dash'); const x = p.x, y = p.y; line(p, 290, 90, 55, 180); slash(x, y - 18, p.angle, 290, 70, '#ff6f8b'); move(p, x + Math.cos(p.angle) * 290, y + Math.sin(p.angle) * 290); p.inv = Math.max(p.inv, 0.5); } },
+      use: p => { sfx('dash'); const x = p.x, y = p.y, d = reach(p, 300, 110); line(p, d, 90, 55, 180); slash(x, y - 18, p.angle, d, 70, '#ff6f8b'); move(p, x + Math.cos(p.angle) * d, y + Math.sin(p.angle) * d); p.inv = Math.max(p.inv, 0.5); } },
     { name: ['พายุจานรอง', 'Saucer Storm'], cd: 8, desc: ['ร่อนจานคมกริบ 10 ใบรอบตัว ทะลุผี', 'Fling 10 razor saucers in every direction.'], icon: '<ellipse cx="24" cy="16" rx="19" ry="8"/><ellipse cx="14" cy="36" rx="11" ry="5"/><ellipse cx="37" cy="34" rx="8" ry="4"/>',
       use: p => { sfx('throw'); sfx('glass'); for (let i = 0; i < 10; i++) shot(p, 'saucer', p.angle + i * 0.6283, 520, 0.8, 38); } }],
   patapim: [
@@ -68,17 +77,30 @@ const EXTRA = {
     { name: ['วาร์ปสังหาร', 'Blink Slash'], cd: 7, desc: ['วาร์ปไปหาผีที่ใกล้แนวเล็งที่สุดแล้วฟันรอบตัว', 'Blink to a ghost near your aim and slash around you.'], icon: '<path d="M44 3 20 30l-6-6ZM12 27l9 9-5 2-3 7-10-10 7-3Z"/><path d="M29 41c8-2 13-8 14-16" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
       use: p => {
         let best = null, bd = 1e9;
-        for (const e of G.enemies) { const d = dist(e, p), a = Math.atan2(e.y - p.y, e.x - p.x) - p.angle, off = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); if (!e.under && d < 480 && d + off * 200 < bd) { bd = d + off * 200; best = e; } }
+        if (p.aimK != null) { const [x, y] = at(p, reach(p, 480)); burst(p.x, p.y - 40, 18, '#2a2030', 160, 11); move(p, x, y); } // ลากเล็ง: ไปจุดนั้นเลย
+        else for (const e of G.enemies) { const d = dist(e, p), a = Math.atan2(e.y - p.y, e.x - p.x) - p.angle, off = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); if (!e.under && d < 480 && d + off * 200 < bd) { bd = d + off * 200; best = e; } }
         burst(p.x, p.y - 40, 18, '#2a2030', 160, 11);
         if (best) move(p, best.x + Math.cos(p.angle) * (best.r + 26), best.y + Math.sin(p.angle) * (best.r + 26));
         sfx('dash'); sfx('gore'); shake(7); p.inv = Math.max(p.inv, 0.6); cone(p, 140, 3.2, 85, 220, '#c79bff');
       } }],
   bananini: [
     { name: ['กล้วยสามลูก', 'Triple Banana'], cd: 4, desc: ['ขว้างกล้วยระเบิด 3 ลูกไปข้างหน้า', 'Lob 3 exploding bananas ahead.'], icon: '<path d="M32 3c8 16-4 30-24 28l-1-4C18 26 25 16 26 4ZM43 18c4 15-8 27-25 25l-1-4c11 0 19-9 20-20Z"/>',
-      use: p => { sfx('throw'); for (let i = -1; i <= 1; i++) { const a = p.angle + i * 0.32, r = 220; lob('banana', p.x, p.y, clamp(p.x + Math.cos(a) * r, 0, MAP.w), clamp(p.y + Math.sin(a) * r, 0, MAP.h), 0.45, { r: 90, dmg: 48 * damageMult(p) }); } } },
+      use: p => { sfx('throw'); const [x, y] = at(p, reach(p, 360)); for (let i = 0; i < 3; i++) { const a = p.angle + i * 2.094; lob('banana', p.x, p.y, x + Math.cos(a) * 55, y + Math.sin(a) * 55, 0.45 + i * 0.05, { r: 90, dmg: 48 * damageMult(p) }); } } },
     { name: ['ลิงคลั่ง', 'Monkey Frenzy'], cd: 12, desc: ['ยิงรัวและวิ่งเร็วขึ้น 5 วินาที', 'Shoot and run faster for 5 seconds.'], icon: '<path d="M29 2 9 27h12l-4 19 22-27H26Z"/>',
       use: p => { sfx('laugh'); p.rapid = Math.max(p.rapid, 5); p.haste = 5; burst(p.x, p.y - 50, 20, '#ffd43b', 200, 8); } }],
 };
+// รูปบอกระยะตอนลากเล็ง: cone พัด, line แนวตรง, spot จุดตก, self รอบตัว
+const AIM = {
+  tungtung: [{ cone: 1.15, r: 185 }, { line: 100, r: 430 }, { self: 185 }],
+  tralalero: [{ cone: 0.95, r: 145 }, { cone: 0.45, r: 480 }, { line: 100, r: 720 }],
+  bombardiro: [{ cone: 0.45, r: 540 }, { spot: 160, r: 400 }, { line: 210, r: 690 }],
+  ballerina: [{ line: 90, r: 300, var: 110 }, { self: 410 }, { self: 125 }],
+  patapim: [{ line: 74, r: 430 }, { self: 50 }, { self: 420 }],
+  lirili: [{ self: 380 }, { self: 190 }, { self: 420 }],
+  assassino: [{ cone: 0.32, r: 600 }, { spot: 140, r: 480 }, { self: 50 }],
+  bananini: [{ spot: 140, r: 360 }, { self: 50 }, { self: 330 }],
+};
+export function aimShape(p, i, k) { const s = AIM[p.key][i]; return { ...s, d: s.spot ? Math.max(80, s.r * k) : s.var ? Math.max(s.var, s.r * k) : s.r }; }
 export const KIT = Object.fromEntries(Object.entries(HEROES).map(([k, h]) => [k, [...EXTRA[k], { name: h.skill, desc: h.desc, cd: h.cd, use: ult }]]));
 export const skillCooldown = (p, i) => KIT[p.key][i].cd * 0.9 ** p.up.cd;
 export function useSkill(p, i) {

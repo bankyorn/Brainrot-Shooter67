@@ -4,6 +4,7 @@ import { props, mapSprites, WATER, TRACK } from './world.js';
 import { CAR, CARS } from './gimmick.js';
 import { save } from './save.js';
 import { input } from './input.js';
+import { aimShape } from './skills.js';
 
 const CORE = ['weapon_bat', 'projectile_slipper', 'item_coin', 'item_heart', 'item_ammo', ...Object.values(WEAPONS).map(w => w.sprite)];
 const img = {}, white = {};
@@ -324,6 +325,18 @@ export function render(W, H) {
     ctx.strokeStyle = b.ring ? '#ffe08a' : '#ffd08a'; ctx.lineWidth = 12 * (1 - k) + 1; ctx.beginPath(); ctx.arc(b.x, b.y, b.r * (0.25 + 0.75 * k), 0, 7); ctx.stroke();
   }
   for (const q of G.parts) { ctx.globalAlpha = q.life / q.max; glow(q.x, q.y, q.size * (0.4 + 0.6 * q.life / q.max), q.color); }
+  const dr = input.drag;
+  if (dr && p.hp > 0) { // จุดที่สกิลจะลง ระหว่างลากเล็ง
+    const s = aimShape(p, dr.i, dr.k), c = dr.hot || p.cds[dr.i] > 0 ? '#9a9098' : '#ffc24a', a = dr.a, X = p.x + Math.cos(a) * s.d, Y = p.y + Math.sin(a) * s.d;
+    ctx.save(); ctx.strokeStyle = c; ctx.fillStyle = c + '40'; ctx.lineWidth = 3; ctx.beginPath();
+    if (s.self) ctx.arc(p.x, p.y, s.self, 0, 7);
+    else if (s.cone) { ctx.moveTo(p.x, p.y); ctx.arc(p.x, p.y, s.r, a - s.cone, a + s.cone); ctx.closePath(); }
+    else if (s.line) { ctx.translate(p.x, p.y); ctx.rotate(a); ctx.rect(0, -s.line / 2, s.d, s.line); ctx.moveTo(s.d + 6, -s.line * 0.6); ctx.lineTo(s.d + 34, 0); ctx.lineTo(s.d + 6, s.line * 0.6); }
+    else ctx.arc(X, Y, s.spot, 0, 7);
+    ctx.fill(); ctx.stroke();
+    if (s.spot) { ctx.setLineDash([10, 9]); ctx.globalAlpha = 0.6; ctx.beginPath(); ctx.arc(p.x, p.y, s.r, 0, 7); ctx.moveTo(p.x, p.y); ctx.lineTo(X, Y); ctx.stroke(); }
+    ctx.restore();
+  }
   if (p.target && !p.target.dead) { // กรอบล็อกเป้า
     const e = p.target, r = e.r + 14 + Math.sin(G.t * 8) * 2; ctx.strokeStyle = '#ff2038'; ctx.lineWidth = 3;
     for (let i = 0; i < 4; i++) { const a = i * 1.5708 + G.t * 1.5; ctx.beginPath(); ctx.ellipse(e.x, e.y, r, r * 0.5, 0, a, a + 0.9); ctx.stroke(); }

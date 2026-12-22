@@ -87,7 +87,7 @@ function fire(p) {
 }
 export function ult(p) {
   if (p.key === 'tungtung') { p.slams = 3; p.slamT = 0; }
-  if (p.key === 'tralalero') { p.rush = 1; p.rushHit = new Set(); sfx('dash'); }
+  if (p.key === 'tralalero') { p.rush = 1; p.rushA = p.angle; p.rushHit = new Set(); sfx('dash'); }
   if (p.key === 'ballerina') { p.spin = 2; p.spinT = 0; sfx('dash'); }
   if (p.key === 'patapim') {
     sfx('slam'); shake(12); burst(p.x, p.y, 30, '#6b4a2a', 320, 9);
@@ -125,10 +125,12 @@ export function updatePlayer(dt) {
   p.target = null;
   p.recoil *= Math.exp(-14 * dt);
   if (input.touch) {
+    const cast = input.cast && input.pressed.has('skill' + input.cast.i) ? input.cast : null;
     // ล็อกเป้า (เปิดในตั้งค่า): หันหาผีใกล้สุดให้เองถ้าไม่ได้ลากเล็ง ถ้าปิดจะยิงไปทางที่หันอยู่
     const auto = save.lock && input.aim === null && (input.auto || ['skill0', 'skill1', 'skill2'].some(k => input.pressed.has(k))) && nearest(p);
-    p.target = auto || null;
-    if (auto) p.angle = Math.atan2(auto.y - p.y, auto.x - p.x);
+    p.target = auto || null; p.aimK = cast ? cast.k : null;
+    if (cast) p.angle = cast.a;
+    else if (auto) p.angle = Math.atan2(auto.y - p.y, auto.x - p.x);
     else if (input.aim !== null) p.angle = input.aim;
     else if (input.mx || input.my) p.angle = Math.atan2(input.my, input.mx);
   } else {
@@ -140,7 +142,7 @@ export function updatePlayer(dt) {
   if (take('next')) cycle(p, 1);
   if (take('prev')) cycle(p, -1);
   if (take('reload')) startReload(p);
-  for (let i = 0; i < 3; i++) if (take('skill' + i)) useSkill(p, i);
+  for (let i = 0; i < 3; i++) if (take('skill' + i)) { useSkill(p, i); input.cast = null; }
   if (take('dash') && p.dashCd <= 0) {
     const m = input.mx || input.my;
     p.dashDir = m ? [input.mx, input.my] : [Math.cos(p.angle), Math.sin(p.angle)];
@@ -158,7 +160,7 @@ export function updatePlayer(dt) {
     }
   }
   if (p.rush > 0) {
-    p.rush -= dt; vx = Math.cos(p.angle); vy = Math.sin(p.angle); sp = 720;
+    p.rush -= dt; if (input.touch) p.angle = p.rushA; vx = Math.cos(p.angle); vy = Math.sin(p.angle); sp = 720;
     burst(p.x, p.y - 10, 2, '#7fd0ff', 60, 7);
     for (const e of [...G.enemies]) if (!p.rushHit.has(e) && dist(e, p) < e.r + 42) {
       p.rushHit.add(e); hurtEnemy(e, 75 * damageMult(p), vx * 500, vy * 500); shake(5);

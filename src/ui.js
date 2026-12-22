@@ -39,7 +39,7 @@ export function initUI(actions) {
     if (d) openTab(TABS[(TABS.indexOf(tab) + d + TABS.length) % TABS.length]);
     if (a && tab !== 'settings') { const l = Object.keys(LISTS[tab]); pick(l[(l.indexOf(sel[tab]) + a + l.length) % l.length]); }
   });
-  document.querySelectorAll('[data-act^="press:"]').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); press(b.dataset.act.slice(6)); }));
+  document.querySelectorAll('[data-act="press:dash"]').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); press(b.dataset.act.slice(6)); }));
   $('weapons').innerHTML = WEAPON_KEYS.map((k, i) => `<button class="slot" data-w="${k}" aria-label="${tr(WEAPONS[k].name)}" hidden><b>${i + 1}</b><img src="assets/${WEAPONS[k].sprite}.webp" alt=""></button>`).join('');
   $('weapons').querySelectorAll('button').forEach((b, i) => b.addEventListener('pointerdown', e => { e.preventDefault(); press('w' + i); }));
   toggles();
@@ -134,7 +134,7 @@ function draw() {
     el.innerHTML = `<div class="settings"><section><h2>${tr(['ตั้งค่า', 'Settings'])}</h2>${row('sound', tr(['เสียง', 'Sound']), save.sound)}${row('shake', tr(['จอสั่น', 'Screen shake']), save.shake)}${row('lock', tr(['ล็อกเป้าอัตโนมัติ', 'Auto lock-on']), save.lock)}
       <button class="set" data-act="lang"><span>ภาษา / Language</span><b>${tr(['ไทย', 'English'])}</b></button></section>
       <section><h2>${tr(['วิธีเล่น', 'Controls'])}</h2><dl class="keys-list">${document.body.classList.contains('touch')
-        ? key(tr(['ลากซีกซ้าย', 'Drag left side']), tr(['เดิน', 'Move'])) + key(tr(['ลากซีกขวา', 'Drag right side']), tr(['เล็งและยิง', 'Aim and fire'])) + key(tr(['กดปุ่มหมัดค้าง', 'Hold the fist']), tr(save.lock ? ['ยิงผีใกล้สุด', 'Fire at the nearest ghost'] : ['ยิงไปทางที่หัน', 'Fire where you face'])) + key(tr(['แตะรูปปืน', 'Tap a weapon']), tr(['เปลี่ยนปืน', 'Switch']))
+        ? key(tr(['ลากซีกซ้าย', 'Drag left side']), tr(['เดิน', 'Move'])) + key(tr(['ลากซีกขวา', 'Drag right side']), tr(['เล็งและยิง', 'Aim and fire'])) + key(tr(['กดปุ่มหมัดค้าง', 'Hold the fist']), tr(save.lock ? ['ยิงผีใกล้สุด', 'Fire at the nearest ghost'] : ['ยิงไปทางที่หัน', 'Fire where you face'])) + key(tr(['ลากปุ่มสกิล', 'Drag a skill']), tr(['เล็งจุดที่จะยิง', 'Aim it'])) + key(tr(['แตะรูปปืน', 'Tap a weapon']), tr(['เปลี่ยนปืน', 'Switch']))
         : key('WASD', tr(['เดิน', 'Move'])) + key(tr(['เมาส์', 'Mouse']), tr(['เล็งและยิง', 'Aim and fire'])) + key('Space', tr(['พุ่งหลบ', 'Dash'])) + key('Q · E · F', tr(['สกิล 1 · 2 · ท่าไม้ตาย', 'Skill 1 · 2 · ultimate'])) + key('1-8', tr(['เปลี่ยนปืน', 'Switch weapon'])) + key('R', tr(['รีโหลด', 'Reload'])) + key('Esc', tr(['หยุดเกม', 'Pause']))}</dl></section></div>`;
     // เครดิตเสียงตามสัญญาอนุญาต CC-BY
     el.insertAdjacentHTML('beforeend', `<details class="credits"><summary>${tr(['เครดิตเสียง', 'Sound credits'])}</summary><p>${tr(['เสียงอัดจริงจากชุดเสียงของเกม C-Dogs SDL นำมาผสมและปรับแต่ง', 'Real recordings from the C-Dogs SDL sound set, mixed and edited.'])}<br>CC-BY 3.0 / 4.0: Michel Baradari, OnlyTheGhosts, RSilveira_88, Autistic Lucario, Snapper4298, kantouth, spookymodem, Blender Foundation, morganpurkis, toxicwafflezz, CGEffex, kMoon, juskiddink, swuing, ceberation, EminYILDIRIM, Eelke<br>${tr(['เพลง', 'Music'])}: The 9th Circle, Joth (CC0)</p></details>`);

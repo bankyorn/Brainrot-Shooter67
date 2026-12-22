@@ -158,3 +158,6 @@ dl { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 34px; } 
 .kit { align-items: flex-start; margin: 8px 0; gap: 10px; } .kit .sigil { width: 40px; height: 40px; padding: 7px; } .kit strong { font-size: 16px; } .kit small { display: inline; margin-left: 8px; color: var(--mute); } .kit p { margin: 0; font-size: 14px; line-height: 1.35; }
 @media (max-width: 720px) { .touch .pads { bottom: calc(80px + env(safe-area-inset-bottom)); } }
 @media (max-height: 480px) { .touch .bc { left: 41%; } }
+#stick-skill { border-color: #ffc24a99; background: #ffc24a14; z-index: 3; } #stick-skill i { background: #ffc24acc; inset: 36px; }
+#cancel { display: none; position: fixed; z-index: 3; right: 26px; top: 42%; width: 58px; height: 58px; border-radius: 50%; border: 2px solid #ff5a6e; background: #20050ad0; color: #ff8a98; font-size: 26px; place-items: center; pointer-events: none; } #cancel.on { display: grid; } #cancel.hot { background: #d3061f; color: #fff; transform: scale(1.15); }
+@media (max-height: 480px) { #cancel { right: 250px; top: 58px; } }

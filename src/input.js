@@ -1,18 +1,19 @@
 import { initAudio } from './audio.js';
-export const input = { mx: 0, my: 0, sx: innerWidth / 2, sy: innerHeight / 2, fire: false, touch: false, aim: null, auto: false, pressed: new Set() };
+export const input = { mx: 0, my: 0, sx: innerWidth / 2, sy: innerHeight / 2, fire: false, touch: false, aim: null, auto: false, cast: null, drag: null, pressed: new Set() };
 const keys = new Set();
-const sticks = { move: null, aim: null };
+const sticks = { move: null, aim: null, skill: null };
 const R = 56;
 const MOVE = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 
 export function press(action) { input.pressed.add(action); }
 export function take(action) { return input.pressed.delete(action); }
 export function releaseAll() {
-  keys.clear(); input.fire = false; input.auto = false; input.aim = null; input.pressed.clear();
-  for (const s of ['move', 'aim']) endStick(s);
+  keys.clear(); input.fire = false; input.auto = false; input.cast = null; input.drag = null; input.aim = null; input.pressed.clear();
+  for (const s of ['move', 'aim', 'skill']) endStick(s);
 }
 function endStick(name) {
   sticks[name] = null;
+  if (name === 'skill') { input.drag = null; document.getElementById('cancel').classList.remove('on', 'hot'); }
   document.getElementById('stick-' + name).classList.remove('on');
 }
 export function initInput(canvas) {
@@ -57,17 +58,40 @@ export function initInput(canvas) {
   });
   addEventListener('pointermove', e => {
     if (e.pointerType === 'mouse') { input.sx = e.clientX; input.sy = e.clientY; return; }
-    for (const n of ['move', 'aim']) {
+    for (const n of ['move', 'aim', 'skill']) {
       const s = sticks[n];
       if (s?.id !== e.pointerId) continue;
       let dx = e.clientX - s.x, dy = e.clientY - s.y;
       const l = Math.hypot(dx, dy), k = l > R ? R / l : 1;
       s.dx = dx * k / R; s.dy = dy * k / R;
       document.getElementById('stick-' + n).firstElementChild.style.transform = `translate(${dx * k}px,${dy * k}px)`;
+      if (n === 'skill') aimSkill(s, e, l);
     }
   });
+  // สกิล: แตะ = ใช้ทันที กดค้างแล้วลาก = เล็งจุด ปล่อยเพื่อยิง
+  const cancel = document.getElementById('cancel');
+  function aimSkill(s, e, l) {
+    if (l > 14) s.moved = true;
+    if (!s.moved) return;
+    const b = cancel.getBoundingClientRect(), hot = Math.hypot(e.clientX - b.x - b.width / 2, e.clientY - b.y - b.height / 2) < 44;
+    cancel.classList.add('on'); cancel.classList.toggle('hot', hot);
+    input.drag = { i: s.i, a: Math.atan2(s.dy, s.dx), k: Math.min(1, l / 80), hot };
+  }
+  document.querySelectorAll('[data-act^="press:skill"]').forEach((b, i) => b.addEventListener('pointerdown', e => {
+    e.preventDefault(); if (e.pointerType === 'mouse') { press('skill' + i); return; }
+    setTouch(true);
+    if (sticks.skill) return;
+    const r = b.getBoundingClientRect(), el = document.getElementById('stick-skill');
+    sticks.skill = { id: e.pointerId, i, x: e.clientX, y: e.clientY, dx: 0, dy: 0 };
+    el.style.left = r.x + r.width / 2 + 'px'; el.style.top = r.y + r.height / 2 + 'px'; el.firstElementChild.style.transform = ''; el.classList.add('on');
+  }));
   const up = e => {
     if (e.pointerType === 'mouse') { if (e.button === 0) input.fire = false; return; }
+    if (sticks.skill?.id === e.pointerId) {
+      const s = sticks.skill, d = input.drag;
+      if (e.type === 'pointerup' && !d?.hot) { input.cast = d && { i: s.i, a: d.a, k: d.k }; press('skill' + s.i); }
+      endStick('skill');
+    }
     for (const n of ['move', 'aim']) if (sticks[n]?.id === e.pointerId) endStick(n);
   };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);

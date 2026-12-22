@@ -34,7 +34,7 @@ Then open http://localhost:8000. Opening `index.html` directly will not work; th
 | Move | WASD / arrow keys | Drag the left side |
 | Aim and fire | Mouse | Hold the fist button to fire, drag to aim |
 | Dash | Space | Dash button |
-| Skill 1 / 2 / ultimate | Q / E / F (or right click) | Skill buttons |
+| Skill 1 / 2 / ultimate | Q / E / F (or right click) | Tap a skill button, or drag it to aim and release |
 | Switch weapon | 1-8 / mouse wheel | Tap the weapon |
 | Reload | R | Automatic |
 | Pause | Esc | Pause button |
@@ -89,7 +89,7 @@ python3 -m http.server 8000
 | เดิน | WASD / ลูกศร | ลากซีกซ้ายของจอ |
 | เล็งและยิง | เมาส์ | กดปุ่มหมัดค้างเพื่อยิง ลากเพื่อเล็ง |
 | พุ่งหลบ | Space | ปุ่มพุ่ง |
-| สกิล 1 / 2 / ท่าไม้ตาย | Q / E / F (หรือคลิกขวา) | ปุ่มสกิล |
+| สกิล 1 / 2 / ท่าไม้ตาย | Q / E / F (หรือคลิกขวา) | แตะปุ่มสกิล หรือลากเพื่อเล็งแล้วปล่อย |
 | เปลี่ยนปืน | 1-8 / ล้อเมาส์ | แตะรูปปืน |
 | รีโหลด | R | อัตโนมัติ |
 | หยุดเกม | Esc | ปุ่มหยุด |
