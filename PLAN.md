@@ -1,5 +1,7 @@
 # Brainrot Shooter 67: แผนพัฒนาเกม
 
+**[English](PLAN.en.md)** | ภาษาไทย
+
 เกมยิงผีมุมมองด้านบน (top-down) เล่นในเว็บเบราว์เซอร์ แนวเดียวกับ Zombie Shooter
 ผู้เล่นเป็นตัวละคร brainrot นำโดย **Tung Tung Tung Sahur** ออกไล่ผีที่บุกหมู่บ้านก่อนรุ่งเช้า
 

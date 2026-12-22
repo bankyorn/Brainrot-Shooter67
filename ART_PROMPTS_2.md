@@ -1,5 +1,7 @@
 # Prompt ชุดที่ 2: แมปใหม่ + ตัวละครใหม่
 
+**[English](ART_PROMPTS_2.en.md)** | ภาษาไทย
+
 ข้อเสนอเนื้อหาใหม่ พร้อม prompt สำหรับไปเจนรูป แนวน่ากลัวแต่สวย เข้ากับ UI สีดำแดงเลือด
 ก๊อปข้อความในกล่องไปวางได้เลย **ไม่ต้องเจนครบทีเดียว** ส่งมาทีละชุดได้
 
@@ -16,7 +18,7 @@
 | **งานวัดสยอง** | งานวัดที่ไฟยังเปิดและเพลงยังเล่น แต่ไม่มีใครกลับบ้าน | รถไฟผีวิ่งตัดฉากเป็นระยะ ชนทั้งเราและผี | ตัวตลกผี, ตุ๊กตาเชิดผี | หัวหน้าคณะละครสัตว์ |
 | **บึงบัวเลือด** | บึงน้ำสีแดงใต้พระจันทร์สีเลือด บัวบานทุกครั้งที่มีคนจม | เดินในน้ำช้าลง และผีพรายโผล่จากน้ำได้ทุกจุด | ผีพราย, ผีกระหัง | พญานาคเลือด |
 
-### ตัวละครใหม่ 6 ตัว
+### ตัวละครใหม่ 5 ตัว
 
 | ตัวละคร | แนว | สกิล |
 |---|---|---|
@@ -46,7 +48,7 @@
 | E: แมปบึงบัวเลือด | 37-47 | 11 |
 | F: ตัวละครใหม่ 5 ตัว | 48-57 | 10 |
 | G: อาวุธใหม่ | 60-63 | 4 |
-| **รวม** | | **63** |
+| **รวม** | | **61** |
 
 **เริ่มจากชุด A และ B ก่อน** จะได้หน้าเลือกตัวละครแบบเต็มจอ กับแมปใหม่ที่เล่นได้ครบ 1 แมป ถ้าชอบค่อยทำแมปถัดไป
 
@@ -458,7 +460,7 @@ Seamless tileable game ground texture, viewed straight down from directly above,
 2D cartoon horror game sprite, thick clean dark outline, cel shading with deep shadows, dark moody desaturated colors with blood red accents, creepy and beautiful, high three-quarter top-down camera angle (about 45 degrees from above), full body, facing right, single character, centered with empty margin on all sides, menacing pose, a colossal crimson Naga serpent from Thai mythology, ornate golden crest, dark red scales, glowing eyes, open jaws with long fangs, coiled body rising up, gigantic imposing boss, isolated on a solid flat pure magenta #FF00FF background, no shadow, no ground, no text, no logo, no watermark, no magenta or pink on the subject
 ```
 
-## ชุด F: ตัวละครใหม่ 6 ตัว
+## ชุด F: ตัวละครใหม่ 5 ตัว
 
 ตัวละ 2 รูป คือตัวเล็กในเกม และภาพใหญ่หน้าเลือกตัวละคร เลือกเฉพาะตัวที่ชอบได้
 
