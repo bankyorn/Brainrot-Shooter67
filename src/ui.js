@@ -64,7 +64,7 @@ export function initUI(actions) {
     if (!$('story').hidden && (e.code === 'Escape' || e.code === 'ArrowRight')) { e.preventDefault(); turn(e.code === 'Escape' ? 99 : 1); return; }
     if (G.mode !== 'menu' || $('menu').hidden || e.ctrlKey || e.metaKey) return;
     const d = { KeyQ: -1, KeyE: 1 }[e.code], a = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.code];
-    if (d) openTab(TABS[(TABS.indexOf(tab === 'blades' ? 'heroes' : tab) + d + TABS.length) % TABS.length]);
+    if (d) openTab(TABS[(TABS.indexOf(topTab()) + d + TABS.length) % TABS.length]);
     if (a && tab !== 'settings') { const l = Object.keys(LISTS[tab]); pick(l[(l.indexOf(sel[tab]) + a + l.length) % l.length]); }
   });
   document.querySelectorAll('[data-act="press:dash"], [data-act="press:finish"]').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); press(b.dataset.act.slice(6)); }));
@@ -89,7 +89,10 @@ function toggles() {
 }
 
 // ---------- หน้าหลักแบบแท็บ ----------
-const TABS = ['maps', 'heroes', 'arsenal', 'ghosts', 'settings'];
+const TABS = ['maps', 'heroes', 'arsenal', 'settings'];
+// แท็บที่มีสองหมวดในหน้าเดียว
+const SHOP = [['heroes', ['ตัวละคร', 'Characters']], ['blades', ['อาวุธประชิด', 'Melee']]], GUIDE = [['arsenal', ['อาวุธ', 'Weapons']], ['ghosts', ['ผี', 'Ghosts']]];
+const PAIR = { heroes: SHOP, blades: SHOP, arsenal: GUIDE, ghosts: GUIDE }, topTab = () => PAIR[tab]?.[0][0] || tab;
 const LISTS = { maps: Object.fromEntries(ORDER.map(k => [k, MAPS[k]])), heroes: HEROES, arsenal: WEAPONS, blades: Object.fromEntries(Object.keys(BLADE_PRICE).map(k => [k, WEAPONS[k]])), ghosts: ENEMIES };
 const sel = { maps: save.map, heroes: save.hero, arsenal: 'pistol', blades: save.blade, ghosts: 'ghost' };
 let tab = 'maps';
@@ -170,7 +173,7 @@ const SIGIL = {
 };
 const skillIcon = (k, i) => i === 2 ? SIGIL[k] : ico(KIT[k][i].icon);
 function draw() {
-  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.act === 'tab:' + (tab === 'blades' ? 'heroes' : tab)));
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.act === 'tab:' + topTab()));
   $('menu').dataset.tab = tab; const wm = save.mode === 'wave', run = wm ? save.wrun : save.run; $('cont').hidden = !run; if (run) $('cont').textContent = tr(['เล่นต่อ ', 'Continue ']) + tr(MAPS[run.map || 'hospital'].name) + (wm ? tr([' เวฟ ', ' wave ']) + (run.wave + 1) : tr([' โซน ', ' zone ']) + run.floor);
   document.querySelector('#menu .go').disabled = tab === 'maps' && !isOpen('maps', sel.maps);
   $('menu').style.setProperty('--key', `url(assets/${MAPS[save.map].key}.webp)`); $('where').textContent = `${tr(wm ? ['โหมดเวฟ', 'Waves'] : ['โหมดหาของ', 'Scavenge'])} · ${tr(['ด่าน ', 'Stage '])}${stageNo(save.map) + 1} ${tr(MAPS[save.map].name)} · ${HEROES[save.hero].name} · ${tr(WEAPONS[save.blade].name)}`;
@@ -193,7 +196,7 @@ function draw() {
   el.innerHTML = `<div class="roster" data-tab="${tab}">${Object.entries(list).map(([n, x]) => { const o = isOpen(tab, n);
     const buy = tab === 'heroes' ? !owns(n) : tab === 'blades' && !save.blades.includes(n), cost = tab === 'blades' ? BLADE_PRICE[n] : PRICE[n], on = tab === 'heroes' ? n === save.hero : tab === 'blades' && n === save.blade; return `<button class="frame ${o ? '' : 'locked'} ${buy ? 'sale' : ''}" data-act="pick:${n}" aria-pressed="${n === k}"><span class="pic"><img src="assets/${x.sprite || x.key}.webp" loading="lazy" alt=""></span>${o ? '' : LOCK}
       <span class="cap">${buy ? COIN + cost.toLocaleString() : on ? tr(['ใช้งานอยู่', 'Equipped']) : tab === 'maps' ? `${stageNo(n) + 1}. ${o ? tr(x.name) : tr(['ยังล็อก', 'Locked'])}` : o ? tr(x.name) : '???'}</span></button>`; }).join('')}${tab === 'maps' ? `<div class="frame soon"><span class="pic">?</span><span class="cap">6. ${tr(['เร็ว ๆ นี้', 'Coming soon'])}</span></div>` : ''}</div>
-    <div class="stage ${open ? '' : 'locked'}"><img src="assets/${tab === 'heroes' ? d.sprite + '_portrait' : d.sprite || d.key}.webp" alt="${open ? tr(d.name) : ''}">${tab === 'maps' ? `<div class="modes" role="group" aria-label="${tr(['เลือกโหมด', 'Choose a mode'])}"><button data-act="mode:hunt" aria-pressed="${!wm}"><b>${tr(['โหมดหาของ', 'Scavenge'])}</b><small>${tr(['ค้นหา หาทางออก', 'Search and escape'])}</small></button><button data-act="mode:wave" aria-pressed="${wm}"><b>${tr(['โหมดเวฟ', 'Waves'])}</b><small>${tr(['ยิงผี 10 ระลอก', 'Survive 10 waves'])}</small></button></div>` : tab === 'heroes' || tab === 'blades' ? `<div class="modes" role="group" aria-label="${tr(['หมวดในร้าน', 'Shop section'])}"><button data-act="tab:heroes" aria-pressed="${tab === 'heroes'}"><b>${tr(['ตัวละคร', 'Characters'])}</b></button><button data-act="tab:blades" aria-pressed="${tab === 'blades'}"><b>${tr(['อาวุธประชิด', 'Melee'])}</b></button></div>` : ''}</div>
+    <div class="stage ${open ? '' : 'locked'}"><img src="assets/${tab === 'heroes' ? d.sprite + '_portrait' : d.sprite || d.key}.webp" alt="${open ? tr(d.name) : ''}">${tab === 'maps' ? `<div class="modes" role="group" aria-label="${tr(['เลือกโหมด', 'Choose a mode'])}"><button data-act="mode:hunt" aria-pressed="${!wm}"><b>${tr(['โหมดหาของ', 'Scavenge'])}</b><small>${tr(['ค้นหา หาทางออก', 'Search and escape'])}</small></button><button data-act="mode:wave" aria-pressed="${wm}"><b>${tr(['โหมดเวฟ', 'Waves'])}</b><small>${tr(['ยิงผี 10 ระลอก', 'Survive 10 waves'])}</small></button></div>` : PAIR[tab] ? `<div class="modes" role="group" aria-label="${tr(['เลือกหมวด', 'Choose a section'])}">${PAIR[tab].map(([t, n]) => `<button data-act="tab:${t}" aria-pressed="${t === tab}"><b>${tr(n)}</b></button>`).join('')}</div>` : ''}</div>
     <div class="info">${info(k, d, open)}</div>`;
   const r = el.querySelector('.roster'); [r.scrollTop, r.scrollLeft] = pos;
 }

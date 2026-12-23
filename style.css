@@ -48,7 +48,7 @@ nav [aria-current=true] { color: #fff; font-weight: 700; background: linear-grad
 .frame:hover::before { opacity: 1; --c: #7a6063; } .frame[aria-pressed=true]::before { opacity: 1; --c: var(--red); }
 .stage { position: relative; display: grid; place-items: center; background: url(assets/splat.svg) center / min(112%, 560px) no-repeat; }
 .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 4px 0; filter: contrast(1.12) drop-shadow(0 16px 14px #000c); }
-#menu[data-tab=arsenal] .stage img { padding: 0 6%; }
+#menu[data-tab=arsenal] .stage img { padding: 60px 6% 0; } #menu[data-tab=ghosts] .stage img { padding-top: 56px; }
 .info { overflow: auto; padding: 4px 6px 4px 0; scrollbar-width: thin; scrollbar-color: var(--deep) transparent; }
 .info p { color: #cdbfc1; font-size: 15px; margin: 10px 0; } .info small { color: var(--mute); font-size: 14px; display: block; }
 .info h3 { font-size: 17px; font-weight: 600; color: var(--mute); margin: 16px 0 8px; }
