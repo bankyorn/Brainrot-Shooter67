@@ -6,29 +6,27 @@
 
 | หน้าที่ / Role | ชื่อ / Name |
 |---|---|
-| ไอเดีย ออกแบบเกม และกำกับ / Concept, game design, direction | bankyorn |
-| ภาพ สร้างด้วย AI / Artwork, AI-generated | bankyorn |
-| เขียนโปรแกรม / Programming | Claude Code (Anthropic) |
+| Concept, game design, direction | bankyorn |
+| Artwork, AI-generated | bankyorn |
+| Programming | Claude , bankyorn |
 
 ## ตัวละคร / Characters
 
-- ตัวละคร brainrot เช่น Tung Tung Tung Sahur, Tralalero Tralala และ Bombardiro Crocodilo มาจากมีม Italian Brainrot บนอินเทอร์เน็ต / The brainrot heroes come from the Italian Brainrot internet meme.
-- ผีไทยได้แรงบันดาลใจจากเรื่องเล่าพื้นบ้าน / The Thai ghosts are inspired by folklore.
-- Leo Kennady, Hollow Mask และ Pale Face ได้แรงบันดาลใจจากตัวละครในเกมและหนังสยองขวัญ เกมนี้เป็นผลงานแฟนเมด ไม่เกี่ยวข้องกับเจ้าของลิขสิทธิ์ / Leo Kennady, Hollow Mask and Pale Face are inspired by video game and horror film characters. This is a fan-made game, not affiliated with or endorsed by any rights holder.
+- The brainrot heroes come from the Italian Brainrot internet meme.
+- The Thai ghosts are inspired by folklore.
+- Leo Kennady, Hollow Mask and Pale Face are inspired by video game and horror film characters. This is a fan-made game, not affiliated with or endorsed by any rights holder.
 
 ## เพลง / Music
 
-- **Insistent** โดย / by yd, CC0 ([OpenGameArt](https://opengameart.org/content/insistent-background-loop)) ตัดให้วนต่อเนื่องและปรับความดัง / Edited to loop, volume adjusted.
+- **Insistent** by yd, CC0 ([OpenGameArt](https://opengameart.org/content/insistent-background-loop)) Edited to loop, volume adjusted.
 
 ## เสียง / Sound effects
-
-เสียงเอฟเฟกต์ส่วนใหญ่มาจากชุดเสียงของเกมโอเพนซอร์ส [C-Dogs SDL](https://github.com/cxong/cdogs-sdl) นำมาผสม ปรับระดับเสียง และใส่ความก้อง
 
 Most sound effects come from the open-source game [C-Dogs SDL](https://github.com/cxong/cdogs-sdl). They were mixed, pitched and given reverb for this game.
 
 ### CC-BY
 
-สัญญาอนุญาต / Licenses: [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/), [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+Licenses: [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/), [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 | ผู้สร้าง / Author | เสียง / Sound | สัญญา / License | ที่มา / Source |
 |---|---|---|---|
@@ -56,11 +54,11 @@ Most sound effects come from the open-source game [C-Dogs SDL](https://github.co
 
 LeMudCrab, duesto, Paul368, superfreq, aoristos, Stefan021, shastrocks, ReadeOnly, artisticdude, tcrocker68, pushkin, Archeos, teqstudios, JohnsonBrandEditing, lmbubec, MrPokephile, gprosser, Mixedupmoviestuff, newagesoup, blukotek, Ali_6868, Julien Matthey, Electroviolence, Planman, davidou, cityrocker, wadaltmon, ani_music, RazzDaSpazz, vabadus, JohnDelayniKIng, lensflare8642, freefire66, Qat, jberkuta14, thecluegeek, borq1, Mortifreshman, j1987, rakurka
 
-- เสียงตอนตาย / Death sound: เรียบเรียงจาก / arranged from [VSCO-2 Community Edition](https://github.com/sgossner/VSCO-2-CE), Sam Gossner / Versilian Studios
+- Death sound: arranged from [VSCO-2 Community Edition](https://github.com/sgossner/VSCO-2-CE), Sam Gossner / Versilian Studios
 
 ## ฟอนต์ / Fonts
 
-ใช้สัญญาอนุญาต / Licensed under [SIL Open Font License 1.1](https://openfontlicense.org)
+Licensed under [SIL Open Font License 1.1](https://openfontlicense.org)
 
 - **Mali**, Copyright 2018 [The Mali Project Authors](https://github.com/cadsondemak/Mali)
 - **EB Garamond**, Copyright 2017 [The EB Garamond Project Authors](https://github.com/octaviopardo/EBGaramond12)
