@@ -13,10 +13,11 @@ import { useSkill } from './skills.js';
 import { MAPS } from './config.js';
 import { levels, skillLv, skillDmg, baseHp } from './tree.js';
 
+const fresh = k => ({ mag: WEAPONS[k].mag, reserve: WEAPONS[k].reserve, r: WEAPONS[k].min || 0 });
 export function newPlayer(key) {
   const hero = HEROES[key], hp = baseHp(key);
   return { key, hero, x: MAP.w / 2, y: MAP.h / 2 + 60, r: 18, hp, maxHp: hp, angle: 0, walk: 0,
-    weapon: 'knife', slots: ['knife'], armor: 0, keys: {}, ammo: { knife: { mag: 1, reserve: 0, r: 0 } },
+    weapon: save.blade, slots: [save.blade], armor: 0, keys: {}, ammo: { [save.blade]: fresh(save.blade) },
     up: { dmg: 0, speed: 0, hp: 0, cd: 0 }, cool: 0, reload: 0, dash: 0, dashCd: 0, dashDir: [1, 0],
     cds: [0, 0, 0], trail: [], trailT: 0, shield: 0, haste: 0, slams: 0, slamT: 0, swing: 0, rush: 0, bombs: null, inv: 0, hurt: 0, slow: 0, spin: 0, spinT: 0, hide: 0, sneak: false, decoy: null, rapid: 0, power: 0, life: 0, six7: 0, recoil: 0, combo: 0, comboT: 0, hit: null, sw: null, lunge: 0, thorn: null, rockets: null, tick: 0, skK: 1 };
 }
@@ -44,9 +45,17 @@ function muzzle(p, fire) {
   return { a, gun, x: q.x, y: q.y, z: q.y - vy };
 }
 export function giveWeapon(p, k, ammo, at = p.slots.length) {
-  p.ammo[k] = ammo || { mag: WEAPONS[k].mag, reserve: WEAPONS[k].reserve, r: WEAPONS[k].min || 0 }; p.slots.splice(at, 0, k);
+  p.ammo[k] = ammo || fresh(k); p.slots.splice(at, 0, k);
   setWeapon(p, k);
 }
+// อาวุธประชิดพกได้ชิ้นเดียว อยู่ช่องแรกเสมอ ของเดิมหายไป
+export function takeBlade(p, k, ammo) {
+  const held = !p.ammo[p.weapon] || WEAPONS[p.weapon].blade, guns = p.slots.filter(g => !WEAPONS[g].blade); ammo ||= fresh(k);
+  for (const g in p.ammo) if (WEAPONS[g].blade || guns.indexOf(g) > 1) delete p.ammo[g];
+  p.ammo[k] = ammo; p.slots = [k, ...guns.slice(0, 2)]; if (held || !p.ammo[p.weapon]) p.weapon = k; p.hit = p.sw = null; p.reload = 0;
+}
+// ปืนที่จะถูกแทนเมื่อช่องเต็ม: กระบอกที่ถือ ถ้าถืออาวุธประชิดอยู่ใช้ปืนที่ถือล่าสุด
+export const swapOut = p => !WEAPONS[p.weapon].blade ? p.weapon : p.slots.includes(p.lastGun) ? p.lastGun : p.slots[p.slots.length - 1];
 // เติมกระบอกที่ถืออยู่ก่อน ถ้าเต็มหรือถือปืนพกจะเติมกระบอกที่เหลือน้อยสุด
 export function refillAmmo(p, only) {
   const full = k => reserveOf(k, p.ammo[k].r), left = k => p.ammo[k].reserve / full(k), l = p.slots.filter(k => WEAPONS[k].reserve !== Infinity && !WEAPONS[k].blade && left(k) < 1 && (!only || k === only)).sort((a, b) => left(a) - left(b));
@@ -55,7 +64,7 @@ export function refillAmmo(p, only) {
 }
 function setWeapon(p, k) {
   if (!p.ammo[k] || p.weapon === k) return;
-  p.weapon = k; p.reload = 0; p.hit = p.sw = null; sfx(SOUND[k]?.draw || 'eq_gun'); p.cool = Math.max(p.cool, 0.15);
+  p.weapon = k; if (!WEAPONS[k].blade) p.lastGun = k; p.reload = 0; p.hit = p.sw = null; sfx(SOUND[k]?.draw || 'eq_gun'); p.cool = Math.max(p.cool, 0.15);
 }
 function cycle(p, d) {
   const own = p.slots;

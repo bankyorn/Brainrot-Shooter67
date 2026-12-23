@@ -1,7 +1,7 @@
 import { tr, applyLang } from './i18n.js';
 import { G, bleed, lens, stain } from './state.js';
 import { initInput, readInput, take, releaseAll, setTouch, input } from './input.js';
-import { newPlayer, updatePlayer, giveWeapon } from './player.js';
+import { newPlayer, updatePlayer, giveWeapon, takeBlade } from './player.js';
 import { updateShots, updateFx } from './projectiles.js';
 import { updateEnemies, spawnEnemy } from './enemies.js';
 import { startFloor, updateStage } from './stage.js';
@@ -33,11 +33,13 @@ const KEEP = ['hp', 'maxHp', 'armor', 'up', 'slots', 'weapon', 'ammo', 'life'];
 function snapshot(floor) { const p = G.player; save.run = JSON.parse(JSON.stringify({ hero: p.key, map: G.map, floor, kills: G.kills, total: G.total, cheated: !!G.cheated, coins: G.coins, p: carry() })); store(); }
 // ของที่ติดตัวไปด่านถัดไป
 const carry = () => JSON.parse(JSON.stringify(Object.fromEntries(KEEP.map(k => [k, G.player[k]]))));
-function equip(p, d) { Object.assign(p, JSON.parse(JSON.stringify(d))); for (const k in p.ammo) if (WEAPONS[k].reserve === Infinity) p.ammo[k].reserve = Infinity; }
+function equip(p, d) { Object.assign(p, JSON.parse(JSON.stringify(d))); for (const k in p.ammo) if (WEAPONS[k].reserve === Infinity) p.ammo[k].reserve = Infinity; if (!d.wave) takeBlade(p, save.blade); }
+// เล่นเวฟต่อ: ใช้อาวุธประชิดของรอบนั้นพร้อมระดับที่อัปไว้ เซฟเก่าที่พกหลายชิ้นเหลือชิ้นที่ระดับสูงสุด
+function reblade(p) { const k = p.slots.filter(k => WEAPONS[k].blade).sort((a, b) => (p.ammo[b].r || 0) - (p.ammo[a].r || 0) || WEAPONS[b].dmg * WEAPONS[b].rate - WEAPONS[a].dmg * WEAPONS[a].rate)[0]; takeBlade(p, k || save.blade, k && p.ammo[k]); }
 // เข้าด่านลึกโดยไม่ได้ถือของมาจากด่านก่อน: ให้ชุดเริ่มต้นที่พอสู้ไหว
 function gift(s) {
-  if (!s) return null; const [a, b, r] = [0, ['sword', 'pistol', 0], ['sword', 'shotgun', 1], ['katana', 'crossbow', 1], ['hammer', 'flame', 2]][s];
-  return { up: { dmg: s, speed: 0, hp: s, cd: 0 }, slots: [a, b], weapon: a, ammo: { [a]: loot(a, r, 1), [b]: loot(b, r, 1) }, armor: 25, life: 0 };
+  if (!s) return null; const a = save.blade; const [b, r] = [0, ['pistol', 0], ['shotgun', 1], ['crossbow', 1], ['flame', 2]][s];
+  return { up: { dmg: s, speed: 0, hp: s, cd: 0 }, slots: [a, b], weapon: a, ammo: { [a]: loot(a), [b]: loot(b, r, 1) }, armor: 25, life: 0 };
 }
 async function start(run) {
   if (busy) return;
@@ -55,7 +57,7 @@ async function start(run) {
 }
 // ---------- โหมดเวฟ ----------
 async function raid(run) {
-  const p = G.player; if (run) equip(p, run.p); else giveWeapon(p, 'pistol');
+  const p = G.player; if (run) { equip(p, { ...run.p, wave: 1 }); reblade(p); } else giveWeapon(p, 'pistol');
   Object.assign(G, { kills: 0, total: 0, gain: 0, coins: 0, cash: 0, score: 0, bestCombo: 0, cheated: false, ...(run ? run.g : {}) }); reset();
   G.wave = run ? run.wave : 1; openArena(); buildGround(); resizeCamera(W, H); follow(0, true);
   if (run) { G.mode = 'shop'; ui.shop(); } else { G.mode = 'play'; ui.show(null); startWave(1); }
@@ -160,7 +162,7 @@ function closeUp(dt) {
 }
 async function boot() {
   ui.initUI({
-    menu: () => { G.mode = 'menu'; ui.menu(); }, start: go, cont: () => { const r = save.mode === 'wave' ? save.wrun : save.run; if (r) start(r); },
+    menu: () => { if (G.mode === 'shop') keepWave(); G.mode = 'menu'; ui.menu(); }, start: go, cont: () => { const r = save.mode === 'wave' ? save.wrun : save.run; if (r) start(r); },
     wave: nextWave, endless: () => { if (G.mode === 'over' && G.wave) { G.mode = 'shop'; ui.shop(); } },
     next: () => G.mode === 'clear' && enter(G.floor + 1), pause, resume, grow, shut, retry: go, cheat: k => { if (k !== 'skip') cheat(k); else if (G.mode === 'pause') { G.mode = 'play'; G.cheated = true; if (G.wave) { G.left = 0; G.bossNext = G.boss = null; G.sealed = false; G.enemies = []; ui.show(null); } else finish(true); } }, map: () => ui.bigMap(),
   });

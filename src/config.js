@@ -37,7 +37,7 @@ export const HEROES = {
 };
 
 export const WEAPONS = {
-  knife:   { name: ['มีดทื่อขึ้นสนิม', 'Rusty Dull Knife'], sprite: 'melee_knife', blade: 'swing', w: 50, dmg: 14, rate: 3, range: 74, arc: 0.7, knock: 60, shake: 1, tip: ['อาวุธเริ่มต้น กากที่สุดในเกม เจออะไรดีกว่าก็ทิ้งได้เลย', 'Your starting weapon and the worst one. Drop it for anything better.'] },
+  knife:   { name: ['มีดทื่อขึ้นสนิม', 'Rusty Dull Knife'], sprite: 'melee_knife', blade: 'swing', w: 50, dmg: 14, rate: 3, range: 74, arc: 0.7, knock: 60, shake: 1, tip: ['อาวุธเริ่มต้น กากที่สุดในเกม เก็บเหรียญซื้อชิ้นใหม่ได้ในร้านค้า', 'Your starting weapon and the worst one. Save up coins for a better one in the shop.'] },
   pistol:  { name: ['ปืนพก', 'Pistol'], sprite: 'weapon_pistol', w: 40, dmg: 12, rate: 4, mag: 12, reserve: Infinity, reload: 0.9, speed: 820, spread: 0.012, pellets: 1, range: 700, price: 0, shake: 1.5, knock: 60 },
   smg:     { name: ['ปืนกล', 'SMG'], sprite: 'weapon_smg', w: 58, dmg: 9, rate: 11, mag: 40, reserve: 240, reload: 1.3, speed: 900, spread: 0.04, pellets: 1, range: 700, price: 90, shake: 1.5, knock: 35 },
   shotgun: { name: ['ลูกซอง', 'Shotgun'], sprite: 'weapon_shotgun', w: 72, dmg: 9, rate: 1.3, mag: 6, reserve: 42, reload: 1.4, speed: 800, spread: 0.2, pellets: 7, range: 380, price: 150, shake: 5, knock: 130 },
@@ -257,10 +257,8 @@ export const PLACES = {
       { count: 37, elite: 5, trap: 5, box: 11, gun: 4, rare: 2, foes: [['ghost', 2], ['prai', 4], ['krahang', 3], ['krasue', 3], ['dancer', 2], ['pret', 1.5]] }] },
 };
 // อาวุธที่ออกได้ในแต่ละด่าน 1-5: ด่านแรกมีแต่ของพื้น ๆ ของแรงเริ่มออกด่านหลัง
-export const GUN_POOL = [['pistol', 'pistol', 'smg'], ['pistol', 'smg', 'shotgun', 'saw'], ['smg', 'shotgun', 'saw', 'crossbow', 'flame'], ['shotgun', 'crossbow', 'flame', 'bazooka'], ['shotgun', 'crossbow', 'flame', 'bazooka', 'mortar']];
+export const GUN_POOL = [['pistol', 'smg', 'smg', 'shotgun'], ['pistol', 'smg', 'shotgun', 'saw'], ['smg', 'shotgun', 'saw', 'crossbow', 'flame'], ['shotgun', 'crossbow', 'flame', 'bazooka'], ['shotgun', 'crossbow', 'flame', 'bazooka', 'mortar']];
 export const RARE_GUNS = [['smg', 'shotgun'], ['shotgun', 'saw', 'crossbow'], ['crossbow', 'flame'], ['flame', 'bazooka', 'mortar'], ['flame', 'bazooka', 'mortar']];
-export const BLADE_POOL = [['cleaver', 'gloves', 'nailbat'], ['gloves', 'nailbat', 'sword', 'axe'], ['sword', 'axe', 'spear', 'katana'], ['katana', 'axe', 'spear', 'hammer', 'scythe'], ['katana', 'hammer', 'scythe', 'durian']];
-export const RARE_BLADES = [['nailbat', 'sword'], ['sword', 'axe', 'spear'], ['katana', 'spear', 'hammer'], ['katana', 'hammer', 'scythe', 'durian'], ['hammer', 'scythe', 'durian']];
-// โอกาสได้ค้อนธอร์ต่อหนึ่งครั้งที่สุ่มอาวุธ แยกตามด่าน
-export const THOR_ODDS = { box: [0, 0, 0.002, 0.006, 0.012], rare: [0, 0, 0.03, 0.07, 0.12], boss: [0, 0.01, 0.06, 0.12, 0.22] };
+// อาวุธประชิดซื้อถาวรจากร้านค้าในเมนู พกได้ทีละชิ้น ไม่มีดรอปในด่าน
+export const BLADE_PRICE = { knife: 0, cleaver: 200, gloves: 350, nailbat: 450, sword: 600, spear: 800, axe: 900, katana: 1200, scythe: 1500, hammer: 1600, durian: 2000, thor: 6000 };
 export const NOISE = { pistol: 520, smg: 620, shotgun: 800, saw: 420, crossbow: 170, flame: 300, bazooka: 1100, mortar: 1100 }; // เสียงปืนดังไปไกลแค่ไหน (วัดตามทางเดิน)

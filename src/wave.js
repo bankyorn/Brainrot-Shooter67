@@ -5,7 +5,7 @@ import { G, rand, dist, banner, floatText, lens, shake } from './state.js';
 import { L, T, mapReach, standable, track, look } from './world.js';
 import { arena } from './gen.js';
 import { spawnEnemy } from './enemies.js';
-import { giveWeapon, refillAmmo } from './player.js';
+import { giveWeapon, refillAmmo, swapOut } from './player.js';
 import { resetScares } from './scares.js';
 import { drop, earn, charm, gore } from './stage.js';
 import { save, store } from './save.js';
@@ -88,7 +88,7 @@ export function waveKill(e) {
   if (k) drop({ kind: k }, e.x, e.y);
 }
 // ---------- ร้านระหว่างเวฟ จ่ายด้วยเงินในรอบ ----------
-const PRICES = { cleaver: 40, gloves: 60, smg: 90, nailbat: 90, saw: 120, sword: 120, shotgun: 150, spear: 160, axe: 160, crossbow: 180, katana: 200, hammer: 230, flame: 240, scythe: 260, bazooka: 300, durian: 320, mortar: 360, thor: 900 };
+const PRICES = { smg: 90, saw: 120, shotgun: 150, crossbow: 180, flame: 240, bazooka: 300, mortar: 360 };
 const RANKUP = [90, 180, 380], upPrice = (k, lv) => Math.round(UPGRADES[k].price * 1.45 ** lv / 5) * 5;
 const HAVE = ['มีแล้ว', 'Owned'], FULL = ['เต็มแล้ว', 'Full'];
 export function goods() {
@@ -99,7 +99,7 @@ export function goods() {
     { id: 'armor', img: 'item_armor', name: ['เกราะ', 'Armor'], note: ['กันดาเมจ 50', 'Absorbs 50 damage'], price: 45, off: p.armor >= 50 && FULL, set: 'aid' },
     { id: 'life', img: 'item_yantra', name: ['ยันต์คืนชีพ', 'Talisman'], note: ['ตายแล้วฟื้น 1 ครั้ง', 'Revive once'], price: 220, off: p.life && HAVE, set: 'aid' });
   for (const k in UPGRADES) out.push({ id: 'up-' + k, img: 'item_charm_' + k, name: UPGRADES[k].name, note: [`เลเวล ${p.up[k]}/${UPGRADES[k].max}`, `Level ${p.up[k]}/${UPGRADES[k].max}`], price: upPrice(k, p.up[k]), off: p.up[k] >= UPGRADES[k].max && ['สูงสุด', 'Maxed'], set: 'up' });
-  for (const k in PRICES) { const w = WEAPONS[k]; if (!p.ammo[k]) out.push({ id: 'gun-' + k, img: w.sprite, name: w.name, note: w.blade ? [`ประชิด ${w.dmg} · ${w.rate}/s`, `Melee ${w.dmg} · ${w.rate}/s`] : [`แรง ${w.dmg}${w.pellets > 1 ? '×' + w.pellets : ''} · ${w.rate}/s`, `Dmg ${w.dmg}${w.pellets > 1 ? '×' + w.pellets : ''} · ${w.rate}/s`], rar: RARITY[w.min || 0].color, price: PRICES[k], set: w.blade ? 'melee' : 'gun', swap: full }); }
+  for (const k in PRICES) { const w = WEAPONS[k]; if (!p.ammo[k]) out.push({ id: 'gun-' + k, img: w.sprite, name: w.name, note: [`แรง ${w.dmg}${w.pellets > 1 ? '×' + w.pellets : ''} · ${w.rate}/s`, `Dmg ${w.dmg}${w.pellets > 1 ? '×' + w.pellets : ''} · ${w.rate}/s`], rar: RARITY[w.min || 0].color, price: PRICES[k], set: 'gun', swap: full }); }
   return out;
 }
 export function purchase(id) {
@@ -111,8 +111,8 @@ export function purchase(id) {
   if (what === 'armor') p.armor = 50;
   if (what === 'life') p.life = 1;
   if (what === 'up') { p.up[k]++; if (k === 'hp') { p.maxHp += 20; p.hp += 20; } }
-  if (what === 'gun') { // ช่องเต็ม แทนชิ้นที่เลือกไว้
-    const at = p.slots.length > 2 ? p.slots.indexOf(p.weapon) : p.slots.length; if (p.slots.length > 2) { delete p.ammo[p.weapon]; p.slots.splice(at, 1); p.hit = p.sw = null; }
+  if (what === 'gun') { // ช่องเต็ม แทนปืนที่เลือกไว้
+    const old = p.slots.length > 2 && swapOut(p), at = old ? p.slots.indexOf(old) : p.slots.length; if (old) { delete p.ammo[old]; p.slots.splice(at, 1); p.hit = p.sw = null; }
     giveWeapon(p, k, loot(k, WEAPONS[k].min || 0, 1), at);
   }
   return true;

@@ -14,9 +14,10 @@ Each mode has its own save and stage unlocks. Stages go from easy to hard: Villa
 
 ## Progress
 
-- **Coins** buy heroes in the shop
+- **Coins** buy heroes and melee weapons in the shop
 - **Souls** raise HP, damage and speed, and unlock each hero's 3 skills
-- **Weapons:** carry 3, in 4 rarities: Common, Rare, Epic, Legendary. Later stages have better odds
+- **Melee weapons:** bought for good with coins. Carry one. They never drop, and are upgraded only in Waves, for that run
+- **Guns:** carry 2, in 4 rarities: Common, Rare, Epic, Legendary. Later stages have better odds
 
 ## Code
 

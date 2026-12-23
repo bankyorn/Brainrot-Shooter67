@@ -17,7 +17,8 @@ A dark, bloody top-down ghost shooter that runs in the browser, starring Tung Tu
 - Two modes. **Scavenge:** search rooms, open chests, find keys and fuses, beat the boss and get out. **Waves:** survive 10 waves in an open arena, shop between waves, then go on to the next stage or keep going in Endless.
 - 5 stages that unlock one by one, separately for each mode, with random layouts
 - 9 heroes with 3 skills each. Buy heroes with coins and upgrade them with souls
-- 20 weapons, from guns to swords, in 4 rarities, and finishers on weakened ghosts
+- 8 guns and 12 melee weapons in 4 rarities, and finishers on weakened ghosts
+- Melee weapons are bought in the shop for good. Carry one at a time, and upgrade it in Waves
 - 13 ghost types, 15 bosses and 3 hunters
 - Desktop and touch controls, with a Thai / English switch in the menu
 
@@ -75,7 +76,8 @@ Sounds are real recordings under CC0 and CC-BY licenses. See [`assets/sfx/CREDIT
 - 2 โหมด **โหมดหาของ:** ค้นห้อง เปิดกล่อง หากุญแจกับฟิวส์ ล้มบอสแล้วหนีออกไป **โหมดเวฟ:** เอาตัวรอด 10 เวฟในลานเปิด ซื้อของระหว่างเวฟ แล้วไปด่านต่อไปหรือสู้ต่อแบบ Endless
 - 5 ด่าน ปลดล็อกทีละด่านแยกกันในแต่ละโหมด ผังสุ่มใหม่ทุกครั้ง
 - 9 ตัวละคร ตัวละ 3 สกิล ซื้อด้วยเหรียญ อัพพลังด้วยวิญญาณ
-- อาวุธ 20 แบบ มีทั้งปืนและอาวุธประชิด 4 ระดับความหายาก และท่าปิดฉากกับผีที่ใกล้ตาย
+- ปืน 8 แบบ อาวุธประชิด 12 แบบ 4 ระดับความหายาก และท่าปิดฉากกับผีที่ใกล้ตาย
+- อาวุธประชิดซื้อถาวรจากร้านค้า พกได้ทีละชิ้น และอัประดับได้ในโหมดเวฟ
 - ผี 13 ชนิด บอส 15 ตัว และผู้ล่า 3 ตัว
 - เล่นได้ทั้งคอมและมือถือ สลับภาษาไทย / อังกฤษได้ในเมนู
 

@@ -1,12 +1,12 @@
 // ด่าน: ประตู กล่อง ของดรอป กุญแจ ทางออก ผีดักซุ่ม
 import { tr } from './i18n.js';
-import { WEAPONS, UPGRADES, GUN_POOL, RARE_GUNS, BLADE_POOL, RARE_BLADES, THOR_ODDS, RARITY, RARE_ODDS, lootTier, blend, coinScale, stageNo, loot, magOf, reserveOf, MAPS } from './config.js';
+import { WEAPONS, UPGRADES, GUN_POOL, RARE_GUNS, RARITY, RARE_ODDS, lootTier, blend, coinScale, stageNo, loot, magOf, reserveOf, MAPS } from './config.js';
 import { G, rand, clamp, burst, bleed, gibs, stain, seep, lens, floatText, banner, dist, shake } from './state.js';
 import { skillLv } from './tree.js';
 import { L, T, wallAt, clip, los, look, track, roomAt, mapReach, nearStand } from './world.js';
 import { build } from './gen.js';
 import { spawnEnemy, noise } from './enemies.js';
-import { giveWeapon, refillAmmo, hurtPlayer } from './player.js';
+import { giveWeapon, refillAmmo, hurtPlayer, takeBlade, swapOut } from './player.js';
 import { hurtEnemy, spray } from './projectiles.js';
 import { input, take as pressed } from './input.js';
 import { save, store } from './save.js';
@@ -47,12 +47,10 @@ export function objective() {
   return todo.join(' + ') || tr(['ไปห้องบอส ประตูแดง', 'Go to the boss room, the red door']);
 }
 export const drop = (o, x, y, a = rand(6.28), s = rand(70, 130)) => G.items.push({ ...nearStand(x, y), vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: 0, ...o });
-// สุ่มอาวุธ: ประชิดกับปืนออกพอ ๆ กัน ถ้ายังไม่มีชนิดไหนจะออกชนิดนั้นง่ายขึ้น  luck = box | rare | boss
+// สุ่มปืน (อาวุธประชิดไม่ดรอป ต้องซื้อจากร้านค้า)  luck = box | rare | boss
 export const weaponName = (k, r = 0) => tr(WEAPONS[k].name) + ' (' + RARITY[r].name + ')';
 function weapon(luck = 'box') {
-  const p = G.player, f = lootTier(G.map, G.floor), s = Math.min(4, Math.floor(f + rand(0.5))), own = p.slots.filter(k => k !== 'knife'), b = own.some(k => WEAPONS[k].blade), g = own.some(k => !WEAPONS[k].blade), blade = Math.random() < (b === g ? 0.52 : b ? 0.3 : 0.72);
-  if (Math.random() < blend(THOR_ODDS[luck], f) && !p.ammo.thor && !G.items.some(i => i.gun === 'thor')) return { kind: 'gun', gun: 'thor', ammo: loot('thor', 3) };
-  const pool = luck === 'box' ? (blade ? BLADE_POOL : GUN_POOL)[s] : (blade ? RARE_BLADES : RARE_GUNS)[s], l = pool.filter(k => !p.ammo[k] && !G.items.some(i => i.gun === k)), k = pick(l.length ? l : pool);
+  const p = G.player, f = lootTier(G.map, G.floor), s = Math.min(4, Math.floor(f + rand(0.5))), pool = (luck === 'box' ? GUN_POOL : RARE_GUNS)[s], l = pool.filter(k => !p.ammo[k] && !G.items.some(i => i.gun === k)), k = pick(l.length ? l : pool);
   return { kind: 'gun', gun: k, ammo: loot(k, +odds(blend(RARE_ODDS[luck], f))) };
 }
 export const charm = () => { const u = G.player.up, l = Object.keys(UPGRADES).filter(k => u[k] < UPGRADES[k].max && (k !== 'cd' || skillLv(G.player.key, 0))); return { kind: 'charm', up: pick(l.length ? l : ['hp']) }; };
@@ -125,17 +123,18 @@ function take(i) {
   else if (i.kind === 'coffee') { p.haste = 12; sfx('drink'); say(['กาแฟเย็น! วิ่งเร็ว', 'Iced coffee! Run!'], '#e0b27a', 22); }
   else if (i.kind === 'energy') { p.power = 12; sfx('drink'); say(['ชูกำลัง! ตีแรง +50%', 'Energy drink! +50% damage'], '#ff8a4a', 22); }
   else if (i.kind === 'yantra') { if (p.life) return false; p.life = 1; sfx('buy'); say(['ยันต์คืนชีพ! ตายแล้วฟื้น 1 ครั้ง', 'Talisman! Revive once'], '#ffd35c', 21); }
-  else if (i.kind === 'stone') { // เพิ่มระดับอาวุธที่ถืออยู่ได้ถึง Epic (Legendary ต้องหาเอง) ถ้าเต็มแล้วเลือกชิ้นอื่น
-    const can = k => (p.ammo[k].r || 0) < Math.min(2, stageNo(G.map) + 1), k = can(p.weapon) ? p.weapon : p.slots.find(can); if (!k) { if (!(i.nag > G.t)) { i.nag = G.t + 4; say(['อาวุธแรงสุดเท่าที่หินลับทำได้แล้ว', 'Your weapons are already as sharp as a whetstone can make them'], '#ffd9d9', 16); } return false; }
+  else if (i.kind === 'stone') { // เพิ่มระดับปืนได้ถึง Epic อาวุธประชิดอัปได้เฉพาะโหมดเวฟ
+    const can = k => (G.wave || !WEAPONS[k].blade) && (p.ammo[k].r || 0) < Math.min(2, stageNo(G.map) + 1), k = can(p.weapon) ? p.weapon : p.slots.find(can); if (!k) { if (!(i.nag > G.t)) { i.nag = G.t + 4; say(['ไม่มีปืนที่หินนี้อัประดับได้', 'No gun this stone can upgrade'], '#ffd9d9', 16); } return false; }
     const a = p.ammo[k]; a.r = (a.r || 0) + 1; a.mag = magOf(k, a.r); sfx('buy'); sfx('glass'); burst(p.x, p.y - 40, 20, RARITY[a.r].color, 240, 6); floatText(p.x, p.y - 118, weaponName(k, a.r), RARITY[a.r].color, 22);
   }
   else if (i.kind === 'charm') { p.up[i.up]++; if (i.up === 'hp') { p.maxHp += 20; p.hp += 20; } sfx('buy'); say(UPGRADES[i.up].name, '#ffb3ff', 21); }
   else if (i.kind === 'note') { save.notes[noteId(G.map, G.floor)] = 1; store(); sfx('swap'); G.note = { text: noteText(G.map, G.floor), n: G.floor, t: G.t }; }
   else if (i.kind === 'key') { p.keys[i.key] = (p.keys[i.key] || 0) + 1; sfx('key'); banner(tr(['ได้', 'Got the ']) + tr(KEYS[i.key]), objective(), 1.8); if (i.key !== 'vault') { noise(1300); sfx('scream', null, 0.7); } } // ผีรอบ ๆ ได้ยินและแห่มา
   else if (i.kind === 'gun') {
+    if (WEAPONS[i.gun].blade) { takeBlade(p, i.gun, i.ammo); sfx('swap'); return true; } // มาจากสูตรโกงเท่านั้น
     const r = i.ammo.r || 0, own = p.ammo[i.gun], show = () => floatText(p.x, p.y - 118, weaponName(i.gun, r), RARITY[r].color, 22);
     if (own && r > (own.r || 0)) { own.r = r; own.mag = magOf(i.gun, r); own.reserve = Math.max(own.reserve, Math.round(reserveOf(i.gun, r) * 0.35)); sfx('buy'); show(); } // ชิ้นเดิมแต่ระดับสูงกว่า
-    else if (own) { if (WEAPONS[i.gun].blade || !refillAmmo(p, i.gun)) return false; sfx('ammo'); say(['+กระสุน', '+Ammo'], '#c5e07a'); }
+    else if (own) { if (!refillAmmo(p, i.gun)) return false; sfx('ammo'); say(['+กระสุน', '+Ammo'], '#c5e07a'); }
     else if (i.left) return false; // ชิ้นที่ทิ้งเอง ต้องกดเก็บเท่านั้น
     else if (p.slots.length < 3) { giveWeapon(p, i.gun, i.ammo); show(); }
     else return false;
@@ -173,13 +172,13 @@ function updateDoors(dt) {
     } else if (d.kind === 'door' && G.freeze <= 0) for (const e of G.enemies) if ((e.mode === 'hunt' || e.mode === 'home') && gap(d, e) < Math.min(e.r, 30) + 14) { openDoor(d); break; }
   }
 }
-// วางอาวุธที่ถืออยู่ลงพื้น
-function putDown(p) {
-  const k = p.weapon, at = p.slots.indexOf(k); G.items.push({ kind: 'gun', gun: k, ammo: p.ammo[k], x: p.x, y: p.y + 4, vx: 0, vy: 0, t: 0, left: true });
+// วางปืนลงพื้น
+function putDown(p, k = p.weapon) {
+  const at = p.slots.indexOf(k); G.items.push({ kind: 'gun', gun: k, ammo: p.ammo[k], x: p.x, y: p.y + 4, vx: 0, vy: 0, t: 0, left: true });
   delete p.ammo[k]; p.slots.splice(at, 1); p.hit = p.sw = null; p.reload = 0; return at;
 }
 function dropWeapon(p) {
-  if (p.slots.length < 2) { say(['เหลือชิ้นสุดท้ายแล้ว', 'This is your last weapon'], '#ffd9d9'); return; }
+  if (WEAPONS[p.weapon].blade) { say(['อาวุธประชิดทิ้งไม่ได้', 'You keep your melee weapon'], '#ffd9d9'); return; }
   const at = putDown(p); p.weapon = p.slots[Math.min(at, p.slots.length - 1)]; sfx('drop');
 }
 // ---------- กดค้างเพื่อค้น ----------
@@ -198,8 +197,8 @@ function updateUse(dt) {
   G.useT = n.do === 'fuse' ? 0 : -1;
   if (n.do === 'chest') openChest(n.o);
   if (n.do === 'gun') { // ช่องเต็ม: ชิ้นที่ถืออยู่วางลงพื้น ไม่ว่าอยู่ช่องไหน
-    const i = n.o, at = full ? p.slots.indexOf(p.weapon) : p.slots.length;
-    if (full) putDown(p); giveWeapon(p, i.gun, i.ammo, at); i.dead = true; G.items = G.items.filter(x => x !== i); floatText(p.x, p.y - 118, weaponName(i.gun, i.ammo.r), RARITY[i.ammo.r || 0].color, 22);
+    const i = n.o, at = full ? p.slots.indexOf(swapOut(p)) : p.slots.length;
+    if (full) putDown(p, swapOut(p)); giveWeapon(p, i.gun, i.ammo, at); i.dead = true; G.items = G.items.filter(x => x !== i); floatText(p.x, p.y - 118, weaponName(i.gun, i.ammo.r), RARITY[i.ammo.r || 0].color, 22);
   }
   if (n.do === 'fuse') {
     p.keys.fuse--; L.fuse.n++; sfx('switch', L.fuse); burst(L.fuse.x, L.fuse.y - 40, 18, '#ffe14d', 220, 5);

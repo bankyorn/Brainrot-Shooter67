@@ -1,6 +1,7 @@
-import { HEROES, ENEMIES, MAPS, WEAPONS, UPGRADES, PLACES, RARITY, ORDER, PRICE, stageNo } from './config.js';
+import { BLADE_PRICE, HEROES, ENEMIES, MAPS, WEAPONS, UPGRADES, PLACES, RARITY, ORDER, PRICE, stageNo } from './config.js';
 import { openPages, endPages, noteId, noteText } from './story.js';
 import { openCheat, closeCheat } from './cheats.js';
+import { swapOut } from './player.js';
 import { goods, purchase, mult, bossAt, LAST_WAVE, COMBO } from './wave.js';
 import { L } from './world.js';
 import { drawMap } from './map.js';
@@ -42,7 +43,7 @@ export function initUI(actions) {
   doc.body.classList.toggle('no-fs', !showFull);
   for (const n of ['fullscreenchange', 'webkitfullscreenchange']) doc.addEventListener(n, () => { toggles(); if (G.mode === 'menu') draw(); if (!isFull()) actions.pause(); });
   const flip = k => () => { save[k] = !save[k]; store(); toggles(); if (G.mode === 'menu') draw(); };
-  const acts = { ...actions, node: n => pickNode(+n), side: t => { side = t; drawGrow(); }, buy: () => buyNode(), vol: d => { save.vol = Math.max(0, Math.min(10, save.vol + +d)); store(); volume(); }, shake: flip('shake'), cheats: openCheat, mode: m => { save.mode = m; sel.maps = save.map; if (!isOpen('maps', save.map)) { save.map = ORDER[0]; sel.maps = save.map; } store(); draw(); }, take: buyGood, hold: k => { const p = G.player; if (p.ammo[k]) { p.weapon = k; p.reload = 0; p.hit = p.sw = null; } sfx('swap'); drawShop(); }, uncheat: () => { if (closeCheat() === 'menu') menu(); }, hire, tale: k => story([...openPages(k), ...(save.best[k] ? endPages(k) : [])], menu), page: turn, skipstory: () => turn(99), hush: () => { G.note = null; }, scare: flip('scare'), smooth: flip('smooth'), full, tab: openTab, pick,
+  const acts = { ...actions, node: n => pickNode(+n), side: t => { side = t; drawGrow(); }, buy: () => buyNode(), vol: d => { save.vol = Math.max(0, Math.min(10, save.vol + +d)); store(); volume(); }, shake: flip('shake'), cheats: openCheat, mode: m => { save.mode = m; sel.maps = save.map; if (!isOpen('maps', save.map)) { save.map = ORDER[0]; sel.maps = save.map; } store(); draw(); }, take: buyGood, forge, wield: k => { if (save.blades.includes(k)) wield(k); draw(); }, hold: k => { const p = G.player; if (p.ammo[k]) { p.weapon = k; if (!WEAPONS[k].blade) p.lastGun = k; p.reload = 0; p.hit = p.sw = null; } sfx('swap'); drawShop(); }, uncheat: () => { if (closeCheat() === 'menu') menu(); }, hire, tale: k => story([...openPages(k), ...(save.best[k] ? endPages(k) : [])], menu), page: turn, skipstory: () => turn(99), hush: () => { G.note = null; }, scare: flip('scare'), smooth: flip('smooth'), full, tab: openTab, pick,
     lang: () => { setLang(save.lang === 'en' ? 'th' : 'en'); toggles(); if (G.mode === 'menu') draw(); } };
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-act]');
@@ -63,7 +64,7 @@ export function initUI(actions) {
     if (!$('story').hidden && (e.code === 'Escape' || e.code === 'ArrowRight')) { e.preventDefault(); turn(e.code === 'Escape' ? 99 : 1); return; }
     if (G.mode !== 'menu' || $('menu').hidden || e.ctrlKey || e.metaKey) return;
     const d = { KeyQ: -1, KeyE: 1 }[e.code], a = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.code];
-    if (d) openTab(TABS[(TABS.indexOf(tab) + d + TABS.length) % TABS.length]);
+    if (d) openTab(TABS[(TABS.indexOf(tab === 'blades' ? 'heroes' : tab) + d + TABS.length) % TABS.length]);
     if (a && tab !== 'settings') { const l = Object.keys(LISTS[tab]); pick(l[(l.indexOf(sel[tab]) + a + l.length) % l.length]); }
   });
   document.querySelectorAll('[data-act="press:dash"], [data-act="press:finish"]').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); press(b.dataset.act.slice(6)); }));
@@ -89,12 +90,14 @@ function toggles() {
 
 // ---------- หน้าหลักแบบแท็บ ----------
 const TABS = ['maps', 'heroes', 'arsenal', 'ghosts', 'settings'];
-const LISTS = { maps: Object.fromEntries(ORDER.map(k => [k, MAPS[k]])), heroes: HEROES, arsenal: WEAPONS, ghosts: ENEMIES };
-const sel = { maps: save.map, heroes: save.hero, arsenal: 'knife', ghosts: 'ghost' };
+const LISTS = { maps: Object.fromEntries(ORDER.map(k => [k, MAPS[k]])), heroes: HEROES, arsenal: WEAPONS, blades: Object.fromEntries(Object.keys(BLADE_PRICE).map(k => [k, WEAPONS[k]])), ghosts: ENEMIES };
+const sel = { maps: save.map, heroes: save.hero, arsenal: 'pistol', blades: save.blade, ghosts: 'ghost' };
 let tab = 'maps';
 export function menu() { sel.heroes = save.hero; sel.maps = save.map; draw(); show('menu'); }
 function openTab(t) { tab = t; draw(); $('tab-body').scrollTop = 0; }
-function pick(k) { sel[tab] = k; if (tab === 'heroes' && owns(k)) { save.hero = k; store(); } if (tab === 'maps' && isOpen('maps', k)) { save.map = k; store(); } draw(); }
+function pick(k) { sel[tab] = k; if (tab === 'heroes' && owns(k)) { save.hero = k; store(); } if (tab === 'maps' && isOpen('maps', k)) { save.map = k; store(); } if (tab === 'blades' && save.blades.includes(k)) wield(k); draw(); }
+function wield(k) { save.blade = sel.blades = k; store(); sfx('eq_blade'); }
+function forge(k) { if (save.blades.includes(k) || save.coins < BLADE_PRICE[k]) { sfx('empty'); return; } save.coins -= BLADE_PRICE[k]; save.blades.push(k); sfx('buy'); wield(k); draw(); }
 const owns = k => save.owned.includes(k);
 function hire(k) { if (owns(k) || save.coins < PRICE[k]) { sfx('empty'); return; } save.coins -= PRICE[k]; save.owned.push(k); save.hero = k; store(); sfx('buy'); sfx('drum'); draw(); }
 const isOpen = (t, k) => t === 'maps' ? save.cheat.all || k === ORDER[0] || (save.mode === 'wave' ? (save.waves[k]?.w || 0) >= LAST_WAVE || (save.waves[ORDER[stageNo(k) - 1]]?.w || 0) >= LAST_WAVE : !!save.best[k] || !!save.best[ORDER[stageNo(k) - 1]]) : t === 'ghosts' ? !!save.seen[k] : true;
@@ -102,6 +105,11 @@ const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(
 const stat = (n, v, max, label = v) => `<div class="stat"><span>${n}</span><b>${label}</b><i style="--v:${Math.min(1, v / max)}"></i></div>`;
 function info(k, d, open) {
   const head = (small, h) => `<div class="title"><div><small>${small}</small><h2>${h}</h2></div></div>`;
+  if (tab === 'blades') { const own = save.blades.includes(k), price = BLADE_PRICE[k], poor = save.coins < price; return `${head(own ? k === save.blade ? tr(['พกอยู่', 'Equipped']) : tr(['มีแล้ว', 'Owned']) : tr(['ราคา ', 'Price ']) + price.toLocaleString() + tr([' เหรียญ', ' coins']), tr(d.name))}
+    ${own ? '' : `<button class="btn go grow-btn" data-act="forge:${k}" ${poor ? 'disabled' : ''}>${poor ? tr(['ขาดอีก ', 'Need ']) + (price - save.coins).toLocaleString() : tr(['ซื้อชิ้นนี้', 'Buy'])}<small>${COIN}${price.toLocaleString()}</small></button>`}
+    <p class="wallet">${COIN}${save.coins.toLocaleString()} ${tr(['เหรียญ', 'coins'])}</p><p>${tr(d.tip)}</p>
+    ${stat(tr(['ดาเมจ', 'Damage']), d.dmg, 120)}${stat(tr(['ความเร็วตี', 'Attack rate']), d.rate, 6, d.rate + '/s')}${stat(tr(['ระยะ', 'Range']), d.range, 200)}
+    <p>${tr(['ซื้อครั้งเดียวใช้ได้ตลอด พกได้ทีละชิ้นทั้งสองโหมด ไม่ดรอปในด่าน อัประดับได้ในร้านระหว่างเวฟ', 'Buy once, keep forever. Carry one at a time in both modes. Melee weapons never drop in stages, and can be upgraded in the wave shop.'])}</p>`; }
   if (tab === 'heroes') return `${head(owns(k) ? tr(['มีแล้ว', 'Owned']) : tr(['ราคา ', 'Price ']) + PRICE[k].toLocaleString() + tr([' เหรียญ', ' coins']), d.name)}
     ${owns(k) ? `<button class="btn go grow-btn" data-act="grow">${tr(['อัพพลัง', 'Upgrade'])}<small>${SOUL}${save.souls.toLocaleString()}</small></button>` : `<button class="btn go grow-btn" data-act="hire:${k}" ${save.coins < PRICE[k] ? 'disabled' : ''}>${save.coins < PRICE[k] ? tr(['ขาดอีก ', 'Need ']) + (PRICE[k] - save.coins).toLocaleString() : tr(['ซื้อตัวนี้', 'Buy'])}<small>${COIN}${PRICE[k].toLocaleString()}</small></button>`}
     <p class="wallet">${COIN}${save.coins.toLocaleString()} ${tr(['เหรียญ', 'coins'])}</p>
@@ -111,20 +119,20 @@ function info(k, d, open) {
     <p>${tr(d.bio)}</p>`;
   if (tab === 'maps' && save.mode === 'wave') { const b = save.waves[k]; return `
     ${head(tr(['โหมดเวฟ · ด่าน ', 'Wave mode · Stage ']) + (stageNo(k) + 1) + ' · ' + tr(DANGER[stageNo(k)]), open ? tr(d.name) : '???')}
-    ${open ? `<p>${tr(['ผีบุกมาเป็นระลอก 10 เวฟ เก็บเหรียญที่มันดรอปไปซื้ออาวุธในร้านระหว่างเวฟ ผ่านเวฟ 10 แล้วเปิดด่านต่อไป', 'Survive 10 waves. Pick up the coins ghosts drop and spend them in the shop between waves. Clear wave 10 to unlock the next stage.'])}</p>
+    ${open ? `<p>${tr(['ผีบุกมาเป็นระลอก 10 เวฟ เก็บเหรียญที่มันดรอปไปซื้ออาวุธในร้านระหว่างเวฟ ผ่านเวฟ 10 แล้วเปิดด่านต่อไป', 'Survive 10 waves. Pick up the coins ghosts drop and spend them in the shop between waves. Clear wave 10 to unlock the next stage.'])}</p>${carryRow()}
     <div class="record"><div><small>${tr(['เวฟสูงสุด', 'Best wave'])}</small><b>${b?.w || 0}${(b?.w || 0) >= LAST_WAVE ? ' ★' : '/' + LAST_WAVE}</b></div><div><small>${tr(['คะแนนสูงสุด', 'Best score'])}</small><b>${(b?.s || 0).toLocaleString()}</b></div></div>
     <h3>${tr(['บอส', 'Boss'])}</h3>${[5, 10].map(w => { const n = bossAt(w, k), e = ENEMIES[n], s = save.seen[n]; return `<div class="skill foe ${s ? '' : 'dim'}"><div class="sigil"><img src="assets/${e.sprite}.webp" alt=""></div><strong>${s ? tr(e.name) : '???'}</strong><small>${tr(['เวฟ ', 'Wave '])}${w}</small></div>`; }).join('')}
     <h3>${tr(['อันตรายในแมป', 'Hazard'])}</h3><p>${tr(d.gimmick)}</p>` : `<p class="need">${tr(['ผ่านเวฟ 10 ของด่าน ', 'Clear wave 10 of stage '])}${stageNo(k)}${tr([' ก่อนถึงจะเข้าได้', ' to unlock this one'])}</p>`}`; }
   if (tab === 'maps') { const P = PLACES[k]; return `
     ${head(tr(['ด่าน ', 'Stage ']) + (stageNo(k) + 1) + ' · ' + tr(DANGER[stageNo(k)]), open ? tr(d.name) : '???')}
     ${open ? '' : `<p class="need">${tr(['ผ่านด่าน ', 'Clear stage '])}${stageNo(k)}${tr([' ก่อนถึงจะเข้าได้', ' to unlock this one'])}</p>`}
-    ${open ? `<p>${tr(d.bio)}</p><button class="btn alt tale" data-act="tale:${k}">${tr(['อ่านเรื่องราว', 'Read the story'])}</button>
+    ${open ? `<p>${tr(d.bio)}</p>${carryRow()}<button class="btn alt tale" data-act="tale:${k}">${tr(['อ่านเรื่องราว', 'Read the story'])}</button>
     <h3>${tr(['บันทึกคนหลงทาง ', 'Lost notes '])}${[1, 2, 3].filter(f => save.notes[noteId(k, f)]).length}/3</h3>${[1, 2, 3].map(f => `<p class="paper ${save.notes[noteId(k, f)] ? '' : 'off'}">${save.notes[noteId(k, f)] ? tr(noteText(k, f)) : tr(['ยังหาไม่เจอ อยู่ในโซน ', 'Not found yet. Zone ']) + f}</p>`).join('')}` : ''}
     ${open ? `<ol class="floors">${[['หากุญแจห้องบอส', 'Find the boss room key'], ['หาฟิวส์ 2 อัน เปิดไฟห้องบอส', 'Find 2 fuses to power the boss room'], ['หาทั้งกุญแจและฟิวส์', 'Find both the key and the fuses']].map(t => `<li>${tr(t)}</li>`).join('')}</ol>
     <h3>${tr(['อันตรายในแมป', 'Hazard'])}</h3><p>${tr(d.gimmick)}</p>
     <h3>${tr(['บอส', 'Boss'])}</h3>${P.boss.map((n, i) => { const b = ENEMIES[n], s = save.seen[n]; return `<div class="skill foe ${s ? '' : 'dim'}"><div class="sigil"><img src="assets/${b.sprite}.webp" alt=""></div><strong>${s ? tr(b.name) : '???'}</strong><small>${tr(['โซน ', 'Zone '])}${i + 1}</small></div>`; }).join('')}
     ${save.best[k] ? `<p>${tr(['หนีออกมาได้ ', 'Escaped '])}${save.best[k].n} ${tr(['ครั้ง', 'times'])}${save.best[k].t ? tr([' เร็วสุด ', ', best ']) + clock(save.best[k].t) : ''}</p>` : ''}` : ''}`; }
-  if (tab === 'arsenal') return `${head(k === 'knife' ? tr(['อาวุธเริ่มต้น ทิ้งได้', 'Starting weapon, can be dropped']) : d.blade ? tr(['อาวุธประชิด หาได้ในด่าน', 'Melee, found on each floor']) : tr(['ปืน หาได้ในด่าน', 'Gun, found on each floor']), tr(d.name))}
+  if (tab === 'arsenal') return `${head(k === 'knife' ? tr(['อาวุธประชิดเริ่มต้น', 'Starting melee weapon']) : d.blade ? tr(['อาวุธประชิด ซื้อที่ร้านค้า', 'Melee, sold in the shop']) : tr(['ปืน หาได้ในด่าน', 'Gun, found on each floor']), tr(d.name))}
     ${d.blade ? `<p>${tr(d.tip)}</p>` : ''}${stat(tr(['ดาเมจ', 'Damage']), d.dmg * d.pellets, 150, d.pellets > 1 ? `${d.dmg} × ${d.pellets}` : d.dmg)}
     ${stat(tr(d.blade ? ['ความเร็วตี', 'Attack rate'] : ['ความเร็วยิง', 'Fire rate']), d.rate, d.blade ? 6 : 18, d.rate + '/s')}${stat(tr(['ระยะ', 'Range']), d.range, d.blade ? 200 : 1000)}${d.blade ? '' : stat(tr(['แม็กกาซีน', 'Magazine']), d.mag, 120)}
     <h3>${tr(['ระดับอาวุธ', 'Rarity'])}</h3><div class="tiers">${RARITY.map(r => `<span style="--rar:${r.color}"><b>${r.name}</b>${tr(['แรง', 'Dmg'])} ×${r.dmg}</span>`).join('')}</div>
@@ -135,6 +143,7 @@ function info(k, d, open) {
     ${open ? stat('HP', d.hp, d.boss ? 9000 : 180) + stat(tr(['ความเร็ว', 'Speed']), d.speed, 330) + stat(tr(['ดาเมจ', 'Damage']), d.dmg, 25) : ''}
     <h3>${tr(['ฆ่าไปแล้ว', 'Killed'])}</h3><p class="cost">${(save.seen[k] || 0).toLocaleString()}</p>`;
 }
+const carryRow = () => `<h3>${tr(['อาวุธประชิดที่พก', 'Melee you carry'])}</h3><div class="wield">${save.blades.map(k => `<button data-act="wield:${k}" aria-pressed="${k === save.blade}" aria-label="${tr(WEAPONS[k].name)}"><img src="assets/${WEAPONS[k].sprite}.webp" alt=""></button>`).join('')}<button data-act="tab:blades">${tr(['ซื้อเพิ่ม', 'Buy more'])}</button></div>`;
 const DANGER = [['ง่าย', 'Easy'], ['ปานกลาง', 'Medium'], ['ยาก', 'Hard'], ['ยากมาก', 'Very hard'], ['นรก', 'Hell']];
 const COIN = '<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.500" fill="#b87908"/><circle cx="12" cy="12" r="8.500" fill="#ffc93c"/><path d="M8 7h8v3l-4 8H9l4-8H8Z" fill="#8a5600"/></svg>';
 // ---------- จอเรื่องราว ----------
@@ -161,10 +170,10 @@ const SIGIL = {
 };
 const skillIcon = (k, i) => i === 2 ? SIGIL[k] : ico(KIT[k][i].icon);
 function draw() {
-  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.act === 'tab:' + tab));
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.act === 'tab:' + (tab === 'blades' ? 'heroes' : tab)));
   $('menu').dataset.tab = tab; const wm = save.mode === 'wave', run = wm ? save.wrun : save.run; $('cont').hidden = !run; if (run) $('cont').textContent = tr(['เล่นต่อ ', 'Continue ']) + tr(MAPS[run.map || 'hospital'].name) + (wm ? tr([' เวฟ ', ' wave ']) + (run.wave + 1) : tr([' โซน ', ' zone ']) + run.floor);
   document.querySelector('#menu .go').disabled = tab === 'maps' && !isOpen('maps', sel.maps);
-  $('menu').style.setProperty('--key', `url(assets/${MAPS[save.map].key}.webp)`); $('where').textContent = `${tr(wm ? ['โหมดเวฟ', 'Waves'] : ['โหมดหาของ', 'Scavenge'])} · ${tr(['ด่าน ', 'Stage '])}${stageNo(save.map) + 1} ${tr(MAPS[save.map].name)} · ${HEROES[save.hero].name}`;
+  $('menu').style.setProperty('--key', `url(assets/${MAPS[save.map].key}.webp)`); $('where').textContent = `${tr(wm ? ['โหมดเวฟ', 'Waves'] : ['โหมดหาของ', 'Scavenge'])} · ${tr(['ด่าน ', 'Stage '])}${stageNo(save.map) + 1} ${tr(MAPS[save.map].name)} · ${HEROES[save.hero].name} · ${tr(WEAPONS[save.blade].name)}`;
   const el = $('tab-body');
   if (tab === 'settings') {
     const row = (act, name, on) => `<button class="set" data-act="${act}" aria-pressed="${on}"><span>${name}</span><b>${onOff(on)}</b></button>`;
@@ -182,9 +191,9 @@ function draw() {
   const list = LISTS[tab], k = sel[tab], d = list[k], open = isOpen(tab, k), keep = el.querySelector('.roster');
   const pos = keep && keep.dataset.tab === tab ? [keep.scrollTop, keep.scrollLeft] : [0, 0];
   el.innerHTML = `<div class="roster" data-tab="${tab}">${Object.entries(list).map(([n, x]) => { const o = isOpen(tab, n);
-    const buy = tab === 'heroes' && !owns(n); return `<button class="frame ${o ? '' : 'locked'} ${buy ? 'sale' : ''}" data-act="pick:${n}" aria-pressed="${n === k}"><span class="pic"><img src="assets/${x.sprite || x.key}.webp" loading="lazy" alt=""></span>${o ? '' : LOCK}
-      <span class="cap">${buy ? COIN + PRICE[n].toLocaleString() : tab === 'heroes' && n === save.hero ? tr(['ใช้งานอยู่', 'Equipped']) : tab === 'maps' ? `${stageNo(n) + 1}. ${o ? tr(x.name) : tr(['ยังล็อก', 'Locked'])}` : o ? tr(x.name) : '???'}</span></button>`; }).join('')}${tab === 'maps' ? `<div class="frame soon"><span class="pic">?</span><span class="cap">6. ${tr(['เร็ว ๆ นี้', 'Coming soon'])}</span></div>` : ''}</div>
-    <div class="stage ${open ? '' : 'locked'}"><img src="assets/${tab === 'heroes' ? d.sprite + '_portrait' : d.sprite || d.key}.webp" alt="${open ? tr(d.name) : ''}">${tab === 'maps' ? `<div class="modes" role="group" aria-label="${tr(['เลือกโหมด', 'Choose a mode'])}"><button data-act="mode:hunt" aria-pressed="${!wm}"><b>${tr(['โหมดหาของ', 'Scavenge'])}</b><small>${tr(['ค้นหา หาทางออก', 'Search and escape'])}</small></button><button data-act="mode:wave" aria-pressed="${wm}"><b>${tr(['โหมดเวฟ', 'Waves'])}</b><small>${tr(['ยิงผี 10 ระลอก', 'Survive 10 waves'])}</small></button></div>` : ''}</div>
+    const buy = tab === 'heroes' ? !owns(n) : tab === 'blades' && !save.blades.includes(n), cost = tab === 'blades' ? BLADE_PRICE[n] : PRICE[n], on = tab === 'heroes' ? n === save.hero : tab === 'blades' && n === save.blade; return `<button class="frame ${o ? '' : 'locked'} ${buy ? 'sale' : ''}" data-act="pick:${n}" aria-pressed="${n === k}"><span class="pic"><img src="assets/${x.sprite || x.key}.webp" loading="lazy" alt=""></span>${o ? '' : LOCK}
+      <span class="cap">${buy ? COIN + cost.toLocaleString() : on ? tr(['ใช้งานอยู่', 'Equipped']) : tab === 'maps' ? `${stageNo(n) + 1}. ${o ? tr(x.name) : tr(['ยังล็อก', 'Locked'])}` : o ? tr(x.name) : '???'}</span></button>`; }).join('')}${tab === 'maps' ? `<div class="frame soon"><span class="pic">?</span><span class="cap">6. ${tr(['เร็ว ๆ นี้', 'Coming soon'])}</span></div>` : ''}</div>
+    <div class="stage ${open ? '' : 'locked'}"><img src="assets/${tab === 'heroes' ? d.sprite + '_portrait' : d.sprite || d.key}.webp" alt="${open ? tr(d.name) : ''}">${tab === 'maps' ? `<div class="modes" role="group" aria-label="${tr(['เลือกโหมด', 'Choose a mode'])}"><button data-act="mode:hunt" aria-pressed="${!wm}"><b>${tr(['โหมดหาของ', 'Scavenge'])}</b><small>${tr(['ค้นหา หาทางออก', 'Search and escape'])}</small></button><button data-act="mode:wave" aria-pressed="${wm}"><b>${tr(['โหมดเวฟ', 'Waves'])}</b><small>${tr(['ยิงผี 10 ระลอก', 'Survive 10 waves'])}</small></button></div>` : tab === 'heroes' || tab === 'blades' ? `<div class="modes" role="group" aria-label="${tr(['หมวดในร้าน', 'Shop section'])}"><button data-act="tab:heroes" aria-pressed="${tab === 'heroes'}"><b>${tr(['ตัวละคร', 'Characters'])}</b></button><button data-act="tab:blades" aria-pressed="${tab === 'blades'}"><b>${tr(['อาวุธประชิด', 'Melee'])}</b></button></div>` : ''}</div>
     <div class="info">${info(k, d, open)}</div>`;
   const r = el.querySelector('.roster'); [r.scrollTop, r.scrollLeft] = pos;
 }
@@ -242,9 +251,9 @@ export function bigMap() { document.body.classList.toggle('big-map'); drawn = -1
 // ---------- ร้านระหว่างเวฟ ----------
 export function shop() { drawShop(); document.body.classList.remove('big-map'); show('shop'); $('shop').querySelector('.scroll').scrollTop = 0; }
 function drawShop() {
-  const p = G.player, list = goods(), GROUP = [['own', ['อัพระดับอาวุธที่มี', 'Upgrade your weapons']], ['aid', ['ของใช้', 'Supplies']], ['up', ['พลังในรอบนี้', 'Powers for this run']], ['gun', ['ปืน', 'Guns']], ['melee', ['อาวุธประชิด', 'Melee']]];
+  const p = G.player, list = goods(), GROUP = [['own', ['อัประดับอาวุธที่มี', 'Upgrade your weapons']], ['aid', ['ของใช้', 'Supplies']], ['up', ['พลังในรอบนี้', 'Powers for this run']], ['gun', ['ปืน', 'Guns']]];
   $('shop-title').textContent = tr(['จบเวฟ ', 'Cleared wave ']) + G.wave; $('shop-coins').innerHTML = COIN + G.cash.toLocaleString();
-  $('shop-note').textContent = p.slots.length > 2 ? tr(['ช่องอาวุธเต็ม ซื้อใหม่จะแทนชิ้นที่เลือกไว้: ', 'Weapon slots are full. A new one replaces the selected: ']) + tr(WEAPONS[p.weapon].name) : tr(['ถืออาวุธได้ 3 ชิ้น', 'You can carry 3 weapons']);
+  $('shop-note').textContent = p.slots.length > 2 ? tr(['ช่องอาวุธเต็ม ปืนใหม่จะแทน: ', 'Weapon slots are full. A new gun replaces: ']) + tr(WEAPONS[swapOut(p)].name) : tr(['พกปืนได้ 2 กระบอก กับอาวุธประชิด 1 ชิ้น', 'You can carry 2 guns and 1 melee weapon']);
   $('shop-slots').innerHTML = [0, 1, 2].map(i => { const k = p.slots[i]; return k ? `<button data-act="hold:${k}" aria-pressed="${k === p.weapon}" aria-label="${tr(WEAPONS[k].name)}" style="--rar:${RARITY[p.ammo[k].r || 0].color}"><img src="assets/${WEAPONS[k].sprite}.webp" alt=""></button>` : '<span></span>'; }).join('');
   $('shop-list').innerHTML = GROUP.map(([g, t]) => `<h3>${tr(t)}</h3><div class="grid">${list.filter(x => x.set === g).map(x => `<button class="card buy" data-act="take:${x.id}" ${x.off || G.cash < x.price ? 'disabled' : ''} ${x.rar ? `style="--rar:${x.rar}"` : ''}><img src="assets/${x.img}.webp" loading="lazy" alt=""><strong>${tr(x.name)}</strong><small>${tr(x.note)}</small><span class="price">${x.off ? tr(x.off) : COIN + x.price}</span></button>`).join('')}</div>`).join('');
   $('shop').querySelector('.go').textContent = tr(['ไปเวฟ ', 'Start wave ']) + (G.wave + 1) + (bossAt(G.wave + 1, G.map) ? tr([' (บอส)', ' (boss)']) : ''); $('shop').querySelector('.up').classList.toggle('can', anyReady(p.key));
