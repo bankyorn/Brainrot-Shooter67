@@ -20,7 +20,7 @@ let ctx, master, bus;
 const raw = {}, buf = {}, last = {}, live = {}, bed = {};
 let voices = 0;
 const grab = n => fetch(`assets/sfx/${n}.mp3`).then(r => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then(b => { raw[n] = b; if (ctx) decode(n); }).catch(() => {});
-function decode(n) { const b = raw[n]; delete raw[n]; if (b) ctx.decodeAudioData(b, x => { buf[n] = x; }, () => {}); }
+function decode(n) { const b = raw[n]; delete raw[n]; return new Promise(ok => { if (b) ctx.decodeAudioData(b, x => { buf[n] = x; ok(); }, ok); else ok(); }); }
 export function preload() {
   for (const k in S) for (let i = 1; i <= S[k][0]; i++) grab(S[k][0] > 1 ? k + i : k);
   Object.keys(LOOPS).forEach(grab); grab('bgm');
@@ -33,7 +33,7 @@ export function initAudio() {
     // ลิมิตเตอร์กันเสียงแตกตอนระเบิดซ้อนกัน
     bus = ctx.createDynamicsCompressor(); bus.threshold.value = -10; bus.ratio.value = 8; bus.attack.value = 0.002; bus.release.value = 0.18;
     master.connect(bus); bus.connect(ctx.destination);
-    Object.keys(raw).forEach(decode);
+    const list = Object.keys(raw), next = () => { const n = list.shift(); if (n) decode(n).then(next, next); }; next(); next(); next(); // ถอดเสียงทีละ 3 ไฟล์ ไม่แย่งเครื่องตอนเริ่มเล่น
   }
   if (ctx.state === 'suspended') ctx.resume();
 }

@@ -33,4 +33,4 @@ Each mode has its own save and stage unlocks. Stages go from easy to hard: Villa
 ## Next
 
 - Stage 6
-- Test performance on real phones
+- Keep testing performance on real phones (Beta V2.1 reduced stutter)

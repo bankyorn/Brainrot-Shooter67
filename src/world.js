@@ -178,9 +178,10 @@ export function resizeCamera(w, h) {
   c.w = w / c.zoom; c.h = h / c.zoom;
 }
 export function follow(dt, snap) {
-  const c = G.cam, p = G.player, k = snap ? 1 : 1 - Math.exp(-9 * dt);
-  c.x += (clamp(p.x + Math.cos(p.angle) * 50 - c.w / 2, 0, MAP.w - c.w) - c.x) * k;
-  c.y += (clamp(p.y - 40 + Math.sin(p.angle) * 40 - c.h / 2, 0, MAP.h - c.h) - c.y) * k;
+  const c = G.cam, p = G.player, k = snap ? 1 : 1 - Math.exp(-10 * dt), j = snap ? 1 : 1 - Math.exp(-5 * dt); // มองล่วงหน้าไปทางที่เล็งแบบนุ่ม ๆ
+  c.lx = (c.lx || 0) + (Math.cos(p.angle) * 50 - (c.lx || 0)) * j; c.ly = (c.ly || 0) + (Math.sin(p.angle) * 40 - (c.ly || 0)) * j;
+  c.x += (clamp(p.x + c.lx - c.w / 2, 0, MAP.w - c.w) - c.x) * k;
+  c.y += (clamp(p.y - 40 + c.ly - c.h / 2, 0, MAP.h - c.h) - c.y) * k;
 }
 
 // พื้นที่ที่ผู้เล่นยืนได้จริงและเดินถึงจากจุดเริ่ม ตารางละ 8px (นับประตูทุกบานว่าเปิด)

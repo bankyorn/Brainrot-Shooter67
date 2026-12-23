@@ -20,9 +20,10 @@ import { openArena, startWave, record } from './wave.js';
 
 const canvas = document.getElementById('game');
 const STEP = 1 / 60, LAST = 3;
-let quality = 1, W, H, last = 0, beat = 1 / 60, odd = false, deathT = 0, busy = false;
+let quality = 1, W, H, last = 0, beat = 1 / 60, odd = false, work = 5, deathT = 0, busy = false;
 
 function resize() {
+  if (innerWidth === W && innerHeight === H) return;
   W = innerWidth; H = innerHeight;
   resizeCanvas(W, H, quality); resizeCamera(W, H);
   if (G.player) follow(0, true);
@@ -117,25 +118,30 @@ function update(dt) {
   follow(dt); tension(dt, G.sealed, G.player.hp / G.player.maxHp);
   if (r === 'exit') finish(true); else if (r) waveEnd(r);
 }
-// ลดความละเอียดเองเมื่อเครื่องทำ 60fps ไม่ถึง ถ้าลดแล้วไม่เร็วขึ้น (เช่น โหมดประหยัดแบตล็อก 30fps) จะคืนค่าเดิม
+// ลดความละเอียดเองเมื่อเครื่องทำ 60fps ไม่ถึงต่อเนื่อง วัดเฉลี่ย 75 เฟรมโดยตัดเฟรมที่สะดุดหนักสุดทิ้ง สะดุดครั้งเดียวจึงไม่ทำให้สลับไปมา
+// ลองลดทีละขั้นจนพอ ถ้าลดสุดแล้วยังไม่เร็วขึ้น (เช่น โหมดประหยัดแบตล็อก 30fps) จะคืนค่าเดิมแล้วหยุดลอง
 const LEVELS = [1, 0.82, 0.68, 0.55];
-const pace = { n: 0, sum: 0, level: Math.max(0, save.pace - 1), before: 0, fails: 0 };
+const pace = { ms: [], skip: 60, level: Math.min(LEVELS.length - 1, Math.max(0, save.res || 0)), from: 0, slow: 0, off: false };
 function adapt(ms) {
-  if (pace.fails > 1 || G.mode !== 'play' || ms > 250) return;
-  pace.sum += ms; if (++pace.n < 60) return;
-  const avg = pace.sum / pace.n; pace.n = pace.sum = 0;
-  if (pace.before && avg > pace.before * 0.93) { pace.level--; pace.before = 0; pace.fails++; pace.n = -600; pace.sum = -600 * avg; }
-  else if (avg > 18.5 && pace.level < LEVELS.length - 1) { pace.before = avg; pace.level++; }
-  else { pace.before = 0; return; }
-  save.pace = pace.level;
+  if (pace.off || G.mode !== 'play' || ms > 250) return;
+  if (pace.skip > 0) { pace.skip--; return; }
+  if (pace.ms.push(ms) < 75) return;
+  const avg = pace.ms.sort((a, b) => a - b).slice(0, 70).reduce((s, v) => s + v, 0) / 70; pace.ms = []; pace.skip = 20;
+  if (avg > 19) {
+    if (!pace.slow) { pace.slow = avg; pace.from = pace.level; }
+    if (pace.level < LEVELS.length - 1) { pace.level++; return; }
+    pace.off = true; if (avg > pace.slow * 0.93) pace.level = pace.from;
+  }
+  pace.slow = 0; save.res = pace.level;
 }
 // เดินเกมด้วยเวลาจริงของแต่ละเฟรม จอ 60 75 120 144Hz ลื่นเท่ากัน ถ้าเฟรมหล่นจะแบ่งก้าวย่อยไม่ให้ทะลุผนัง
 function frame(now) {
   requestAnimationFrame(frame);
-  if (beat < 1 / 133 && (odd = !odd)) return; // จอเร็วมาก วาดเฟรมเว้นเฟรม
-  const real = Math.min(0.1, (now - last) / 1000), want = Math.min(LEVELS[pace.level], save.smooth ? 0.62 : 1); adapt(now - last); last = now;
+  if (beat < 1 / 133 && work > 4.5 && (odd = !odd)) return; // จอเร็วมากแต่เครื่องวาดไม่ทัน วาดเฟรมเว้นเฟรม
+  const began = performance.now();
+  const real = Math.min(0.05, (now - last) / 1000), want = Math.min(LEVELS[pace.level], save.smooth ? 0.62 : 1); adapt(now - last); last = now;
   beat += (Math.min(real, 0.04) - beat) * 0.08; const dt = Math.abs(real - beat) < 0.004 ? beat + (real - beat) * 0.1 : real; // ตัดเวลาแกว่งเล็กน้อย
-  if (want !== quality) { quality = want; resize(); }
+  if (want !== quality) { quality = want; resizeCanvas(W, H, quality); } G.load = pace.level;
   if (take('grow')) { if (ui.growing()) shut(); else if (G.mode === 'play') grow(); }
   if (take('pause')) (ui.growing() ? shut : G.mode === 'pause' ? resume : pause)();
   if (take('map') && G.mode === 'play') ui.bigMap();
@@ -143,7 +149,7 @@ function frame(now) {
   for (let k = 0; k < n; k++) if (G.mode === 'play' && !window.__hold) update(dt / n);
   ui.cutin(G.t < G.cutEnd && G.mode === 'play' ? G.player : null); ui.died(deathT >= DIED && G.mode === 'play' && G.player.hp <= 0);
   scene(G.mode === 'menu' ? 'menu' : G.map, G.mode === 'menu' ? 0.75 : G.mode === 'play' ? (deathT ? 0.12 : 0.75) : 0.3);
-  if (G.mode !== 'menu' && !busy) { render(W, H); ui.hud(); closeUp(real); }
+  if (G.mode !== 'menu' && !busy) { render(W, H); ui.hud(); closeUp(real); work += (performance.now() - began - work) * 0.05; }
 }
 // ซูมเข้าหาผีตอนทำท่าปิดฉาก (ขยายผืนผ้าใบด้วย CSS จึงไม่กินแรงเครื่อง)
 let zoomK = 0; const still = matchMedia('(prefers-reduced-motion: reduce)');

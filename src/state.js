@@ -30,9 +30,10 @@ export function bleed(x, y, z, n, dx = 0, dy = 0, power = 1) {
       g: 720, floor: y + rand(-14, 22), life: 1.6, max: 1.6, color: BLOOD[i % 4], size: rand(2, 6) * Math.sqrt(power), blood: true });
   }
 }
+export const gibGrid = d => [d.boss ? 4 : d.hunter ? 3 : 2, d.boss ? 5 : d.hunter ? 4 : 3];
 // ฉีกภาพผีเป็นชิ้น ๆ กระเด็นออกไป
 export function gibs(e, power = 1) {
-  const d = e.def, cols = d.boss ? 4 : d.hunter ? 3 : 2, rows = d.boss ? 5 : d.hunter ? 4 : 3;
+  const d = e.def, [cols, rows] = gibGrid(d);
   if (G.gibs.length > 130) G.gibs.splice(0, 20);
   const n = Math.round((d.boss ? 22 : 6) * Math.min(1.6, power)); // กระดูก ไส้ เนื้อ ลูกตา
   for (let i = 0; i < n; i++) { const a = rand(6.28), s = rand(50, 260) * power; G.gibs.push({ bit: BITS[Math.floor(rand(BITS.length))], n: Math.floor(rand(3)), face: 1, s: rand(0.75, 1.1), x: e.x + rand(-10, 10), y: e.y, z: d.h * rand(0.25, 0.8), vx: Math.cos(a) * s + e.kx * 0.7, vy: Math.sin(a) * s * 0.7 + e.ky * 0.7, vz: rand(120, 380) * Math.min(1.5, power), rot: rand(6), vr: rand(-13, 13), life: rand(3, 6) }); }
@@ -47,7 +48,7 @@ export function lens(n, size) {
   if (G.lens.length > 12) G.lens.splice(0, G.lens.length - 12);
 }
 export function floatText(x, y, text, color = '#fff', size = 16) {
-  if (G.texts.length > 70) G.texts.shift();
+  if (G.texts.length > 40) G.texts.shift();
   G.texts.push({ x: x + rand(-8, 8), y, text, color, size, life: 0.75 });
 }
 export function banner(text, sub = '', time = 2.2) { G.banner = { text, sub, time, max: time }; }
