@@ -1,16 +1,14 @@
-const KEY = 'brainrot-shooter-67';
-const base = { best: 0, bestWave: 0, unlocked: ['tungtung'], endless: false, sound: true, shake: true, lock: false, hero: 'tungtung', lang: 'th', xp: 0, seen: {}, map: 'village', cleared: {}, bank: 0, guns: ['pistol'], gun: 'pistol' };
+const KEY = 'brainrot-67-escape';
+const base = { run: null, bestTime: 0, clears: 0, vol: 7, shake: true, lock: false, scare: true, hero: 'tungtung', lang: 'th', seen: {}, souls: 0, smooth: false, pace: 0, tree: {}, map: 'village', best: {}, coins: 0, owned: null, mode: 'hunt', waves: {}, wrun: null, told: {}, notes: {}, kits: {}, cheat: {} };
 let stored = {};
 try { stored = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* ใช้ค่าเริ่มต้น */ }
 export const save = { ...base, ...stored };
-// เซฟเก่าก่อนมีกระเป๋าเงิน: แปลงคะแนนเดิมเป็นเหรียญให้
-if (stored.bank === undefined) save.bank = Math.min(1500, Math.round(save.xp / 15));
-save.guns = [...save.guns]; save.cleared = { ...save.cleared };
+if (stored.vol === undefined && stored.sound === false) save.vol = 0; delete save.sound; delete save.song; // เซฟเก่าที่เคยปิดเสียงไว้
+save.vol = Math.max(0, Math.min(10, Math.round(+save.vol) || 0));
+if (save.bestTime && !save.best.hospital) save.best.hospital = { n: save.clears, t: save.bestTime }; // เซฟเก่ามีแผนที่เดียว
+// เซฟเก่า: ตัวละครที่เคยอัพพลังไว้ถือว่ามีแล้ว ที่เหลือซื้อจากร้าน
+if (!Array.isArray(save.owned)) save.owned = ['tungtung', ...Object.keys(save.tree).filter(k => k !== 'tungtung' && save.tree[k].some(v => v > 0))];
+if (!save.owned.includes(save.hero)) save.hero = 'tungtung';
 export function store() {
   try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* โหมดส่วนตัวอาจบันทึกไม่ได้ */ }
-}
-export function unlock(hero) {
-  if (save.unlocked.includes(hero)) return false;
-  save.unlocked.push(hero); store();
-  return true;
 }

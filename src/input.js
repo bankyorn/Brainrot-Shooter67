@@ -3,11 +3,13 @@ export const input = { mx: 0, my: 0, sx: innerWidth / 2, sy: innerHeight / 2, fi
 const keys = new Set();
 const sticks = { move: null, aim: null, skill: null };
 const R = 56;
+let useId = null; // นิ้วที่กดปุ่มค้นอยู่
 const MOVE = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 
 export function press(action) { input.pressed.add(action); }
 export function take(action) { return input.pressed.delete(action); }
 export function releaseAll() {
+  useId = null;
   keys.clear(); input.fire = false; input.auto = false; input.cast = null; input.drag = null; input.aim = null; input.pressed.clear();
   for (const s of ['move', 'aim', 'skill']) endStick(s);
 }
@@ -17,13 +19,14 @@ function endStick(name) {
   document.getElementById('stick-' + name).classList.remove('on');
 }
 export function initInput(canvas) {
-  const map = { Space: 'dash', KeyQ: 'skill0', KeyE: 'skill1', KeyF: 'skill2', KeyR: 'reload', Escape: 'pause', KeyP: 'pause',
+  const map = { Space: 'dash', KeyQ: 'skill0', KeyE: 'skill1', KeyF: 'skill2', KeyR: 'reload', KeyC: 'finish', KeyX: 'drop', KeyM: 'map', Escape: 'pause', KeyP: 'pause', Tab: 'grow',
     Digit1: 'w0', Digit2: 'w1', Digit3: 'w2', Digit4: 'w3', Digit5: 'w4', Digit6: 'w5', Digit7: 'w6', Digit8: 'w7' };
   addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     initAudio();
     keys.add(e.code);
     if (map[e.code] && !e.repeat) press(map[e.code]);
+    if (e.code === 'Tab' && document.body.classList.contains('playing')) e.preventDefault();
     if ((e.code === 'Space' || e.code.startsWith('Arrow')) && e.target.tagName !== 'BUTTON') e.preventDefault();
   });
   addEventListener('keyup', e => keys.delete(e.code));
@@ -79,13 +82,15 @@ export function initInput(canvas) {
   }
   document.querySelectorAll('[data-act^="press:skill"]').forEach((b, i) => b.addEventListener('pointerdown', e => {
     e.preventDefault(); if (e.pointerType === 'mouse') { press('skill' + i); return; }
-    setTouch(true);
+    setTouch(true); if (b.classList.contains('locked')) { press('skill' + i); return; }
     if (sticks.skill) return;
     const r = b.getBoundingClientRect(), el = document.getElementById('stick-skill');
     sticks.skill = { id: e.pointerId, i, x: e.clientX, y: e.clientY, dx: 0, dy: 0 };
     el.style.left = r.x + r.width / 2 + 'px'; el.style.top = r.y + r.height / 2 + 'px'; el.firstElementChild.style.transform = ''; el.classList.add('on');
   }));
+  const use = document.getElementById('use'); use.addEventListener('pointerdown', e => { e.preventDefault(); setTouch(e.pointerType !== 'mouse'); useId = e.pointerId; });
   const up = e => {
+    if (useId === e.pointerId) useId = null;
     if (e.pointerType === 'mouse') { if (e.button === 0) input.fire = false; return; }
     if (sticks.skill?.id === e.pointerId) {
       const s = sticks.skill, d = input.drag;
@@ -100,6 +105,7 @@ export function setTouch(on) {
   if (on !== input.touch) { input.touch = on; document.body.classList.toggle('touch', on); }
 }
 export function readInput() {
+  input.use = keys.has('KeyG') || useId !== null;
   const d = (...c) => c.some(k => keys.has(k)) ? 1 : 0;
   let x = d(MOVE[3], MOVE[7]) - d(MOVE[1], MOVE[6]), y = d(MOVE[2], MOVE[5]) - d(MOVE[0], MOVE[4]);
   if (sticks.move) { x = sticks.move.dx; y = sticks.move.dy; }

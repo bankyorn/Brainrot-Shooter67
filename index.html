@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#050203">
-<title>Brainrot Shooter 67</title>
-<meta name="claude:search" content="Brainrot Shooter 67: เกมยิงผีมุมมองด้านบนแนว zombie shooter เลือกตัวละคร brainrot 8 ตัว ลุย 5 แมป แมปละ 10 wave เก็บเหรียญ ซื้ออาวุธ และสู้บอส เมนูสีดำแดงเลือด ฉากมืดหลอน สลับภาษาไทย/อังกฤษได้ ฟอนต์มาลี A dark, bloody cartoon top-down ghost shooter game with five maps and eight heroes, for desktop and touch.">
+<title>Brainrot 67: หาทางออก</title>
+<meta name="claude:search" content="Brainrot 67 หาทางออก: เกมสำรวจตึกผีสิงมุมมองด้านบน เปิดประตู ค้นกล่อง หาปืน หากุญแจ แล้วหาทางออกไปด่านต่อไป Top-down haunted building crawler: open doors, search chests, find the exit.">
 <link rel="icon" href="assets/player_tungtung.webp">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="assets/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,18 +20,20 @@
 <div id="hud" hidden>
   <div class="tl">
     <div class="bar hp"><i id="hp-fill"></i><span id="hp-text"></span></div>
-    <div id="coins" class="chip"></div><div id="buffs"></div>
+    <div class="bar ar" id="armor" hidden><i id="ar-fill"></i></div><canvas id="map" aria-label="แผนที่ / Map"></canvas><span class="purse"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.500" fill="#b87908"/><circle cx="12" cy="12" r="8.500" fill="#ffc93c"/></svg><b id="coins"></b></span><div id="bag" class="chip" hidden></div><div id="charms"></div><div id="buffs"></div>
   </div>
   <div class="tc">
-    <div id="wave"></div><div id="remain"></div>
+    <div id="floor"></div><div id="goal"></div>
     <div id="boss" hidden><span id="boss-name"></span><div class="bar"><i id="boss-fill"></i></div></div>
   </div>
   <div class="tr">
-    <button class="icon fs" data-act="full" aria-label="เต็มจอ / Fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="icon" data-act="pause" aria-label="หยุดเกม / Pause">❚❚</button><div id="score"></div>
-    <div id="combo" hidden><b id="combo-n"></b> <span data-en="combo">คอมโบ</span> <em id="combo-x"></em><div class="bar"><i id="combo-fill"></i></div></div>
+    <button class="icon soul" data-act="grow" aria-label="อัพพลัง / Upgrade"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c1 5 7 7 7 13a7 7 0 0 1-14 0c0-3 2-5 3-7 1 2 2 2 2 3 2-2 3-5 2-9Z"/></svg><b id="souls"></b><kbd>Tab</kbd></button><button class="icon fs" data-act="full" aria-label="เต็มจอ / Fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="icon" data-act="pause" aria-label="หยุดเกม / Pause">❚❚</button>
+    <div id="score"></div><div id="combo" hidden><b id="combo-n"></b> <span data-en="combo">คอมโบ</span> <em id="combo-x"></em><div class="bar"><i id="combo-fill"></i></div></div>
   </div>
   <div class="bc"><div id="weapons"></div><div><span id="gun"></span> <b id="ammo"></b></div></div>
   <div class="pads">
+    <button id="use" class="use"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 20h32v20H8Zm0-4 5-10h22l5 10Zm12 8v6h8v-6Z"/></svg><span id="use-label"></span></button>
+    <button id="fin" class="fin" data-act="press:finish" aria-label="ท่าปิดฉาก / Finisher"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4C12 4 6 12 6 21c0 6 3 10 7 12v7h5v-5h3v5h6v-5h3v5h5v-7c4-2 7-6 7-12C42 12 36 4 24 4Zm-8 14a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm16 0a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm-8 9 3 6h-6Z" fill-rule="evenodd"/></svg><span data-en="Finish">ปิดฉาก</span></button>
     <button class="fist" id="attack" aria-label="โจมตี / Attack"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#2a050b" stroke-width="2"><path d="M13 30h24v13a3 3 0 0 1-3 3H18a4 4 0 0 1-4-3Z"/><rect x="8" y="9" width="9" height="19" rx="4.500"/><rect x="16.500" y="6" width="9" height="21" rx="4.500"/><rect x="25" y="7" width="9" height="20" rx="4.500"/><rect x="33.500" y="10" width="8.500" height="18" rx="4.200"/><path d="M8 22c0-3 3-4 6-3l14 3c5 1 5 8 0 8h-5c2 3 9 3 19-4v5c0 5-5 9-11 9H20C12 40 8 34 8 28Z"/></g></svg></button>
     <button class="sk s0" data-act="press:skill0"><span class="ring"><i class="ic"></i><em></em></span><kbd>Q</kbd><small></small></button>
     <button class="sk s1" data-act="press:skill1"><span class="ring"><i class="ic"></i><em></em></span><kbd>E</kbd><small></small></button>
@@ -39,6 +41,7 @@
     <button class="sk dash" data-act="press:dash"><span class="ring"><i class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="m6 8 16 16L6 40h10l16-16L16 8Zm18 0 16 16-16 16h8l14-16L32 8Z"/></svg></i><em></em></span><kbd>Space</kbd><small data-en="Dash">พุ่ง</small></button>
   </div>
 </div>
+<button id="note" data-act="hush" hidden></button>
 <div class="stick" id="stick-move"><i></i></div><div class="stick" id="stick-aim"><i></i></div><div class="stick" id="stick-skill"><i></i></div><div id="cancel" aria-hidden="true">✕</div>
 
 <p id="tip" role="status" hidden></p>
@@ -48,37 +51,48 @@
   <section class="screen" id="menu" hidden>
     <div class="panel hub">
       <header>
-        <strong class="logo">Brainrot Shooter <b>67</b></strong>
+        <strong class="logo">Brainrot <b>67</b> <span data-en="Way Out">หาทางออก</span></strong>
         <nav id="tabs">
-          <button data-act="tab:maps" data-en="Maps">แผนที่</button><button data-act="tab:heroes" data-en="Heroes">ตัวละคร</button><button data-act="tab:arsenal" data-en="Arsenal">อาวุธ</button><button data-act="tab:ghosts" data-en="Ghosts">สมุดผี</button><button data-act="tab:settings" data-en="Settings">ตั้งค่า</button>
+          <button data-act="tab:maps" data-en="Stages">ด่าน</button><button data-act="tab:heroes" data-en="Shop">ร้านค้า</button><button data-act="tab:arsenal" data-en="Arsenal">อาวุธ</button><button data-act="tab:ghosts" data-en="Ghosts">สมุดผี</button><button data-act="tab:settings" data-en="Settings">ตั้งค่า</button>
         </nav>
         <button class="lang" data-act="lang" aria-label="Switch language / เปลี่ยนภาษา"><span>ไทย</span><span>EN</span></button>
       </header>
       <div class="body" id="tab-body"></div>
       <footer>
         <p class="hints desk"><span><kbd>Q</kbd><kbd>E</kbd> <span data-en="Switch tab">เปลี่ยนแท็บ</span></span><span><kbd>←</kbd><kbd>→</kbd> <span data-en="Choose">เลือก</span></span></p>
-        <p id="where"></p><div class="row"><button class="btn alt" id="endless" data-act="endless">Endless</button><button class="btn go" data-act="start" data-en="Start hunt">เริ่มล่าผี</button></div>
+        <p id="where"></p><div class="row"><button class="btn alt" id="cont" data-act="cont"></button><button class="btn go" data-act="start" data-en="Enter">เข้าไปเลย</button></div>
       </footer>
     </div>
   </section>
 
+  <section class="screen over-game" id="clear" hidden>
+    <div class="panel box"><h2 id="clear-title"></h2><p id="clear-notes"></p><dl id="clear-stats"></dl>
+    <div class="row"><button class="btn go" data-act="next" data-en="Next zone">ไปโซนต่อไป</button><button class="btn alt up" data-act="grow" data-en="Upgrade">อัพพลัง</button><button class="btn alt" data-act="menu" data-en="Menu">เมนู</button></div></div>
+  </section>
+
   <section class="screen over-game" id="shop" hidden>
     <div class="panel store">
-      <header><h2 id="shop-title"></h2><span class="chip">🪙 <span id="shop-coins"></span></span></header>
-      <div class="scroll"><p id="shop-note"></p><div class="grid" id="shop-list"></div></div>
-      <footer><button class="btn go" data-act="next" data-en="Next wave">wave ถัดไป</button></footer>
+      <header><h2 id="shop-title"></h2><div id="shop-slots"></div><span class="chip" id="shop-coins"></span></header>
+      <div class="scroll"><p id="shop-note"></p><div id="shop-list"></div></div>
+      <footer><button class="btn alt" data-act="menu" data-en="Menu">เมนู</button><button class="btn alt up" data-act="grow" data-en="Upgrade">อัพพลัง</button><button class="btn go" data-act="wave"></button></footer>
     </div>
   </section>
 
   <section class="screen over-game" id="pause" hidden>
     <div class="panel box"><h2 data-en="Paused">หยุดเกม</h2><button class="btn go" data-act="resume" data-en="Resume">เล่นต่อ</button>
-    <div class="row"><button class="btn alt" data-act="sound"></button><button class="btn alt" data-act="shake"></button><button class="btn alt" data-act="lock"></button><button class="btn alt fs" data-act="full"></button><button class="btn alt" data-act="lang">ไทย / EN</button></div>
-    <button class="btn alt" data-act="menu" data-en="Quit to menu">ออกไปเมนู</button></div>
+    <div id="pvol"></div>
+    <div class="row"><button class="btn alt" data-act="shake"></button><button class="btn alt fs" data-act="full"></button><button class="btn alt" data-act="lang">ไทย / EN</button></div>
+    <div class="row"><button class="btn gold" data-act="cheats" data-en="★ Cheats">★ สูตรโกง</button><button class="btn alt" data-act="grow" data-en="Upgrade">อัพพลัง</button><button class="btn alt" data-act="menu" data-en="Quit to menu">ออกไปเมนู</button></div></div>
   </section>
 
+  <section class="screen" id="grow" hidden></section>
+  <section class="screen" id="story" hidden></section>
+  <section class="screen over-game" id="cheat" hidden></section>
+  <div id="cutin" aria-hidden="true" hidden><i></i><img alt=""><b></b></div>
+  <div id="died" role="alert" hidden><b>YOU DIED</b></div>
   <section class="screen over-game" id="over" hidden>
     <div class="panel box"><h2 id="over-title"></h2><p id="over-notes"></p><dl id="over-stats"></dl>
-    <div class="row"><button class="btn go" data-act="retry" data-en="Play again">เล่นอีกครั้ง</button><button class="btn alt" id="continue" data-act="continue" data-en="Continue in Endless">ไปต่อแบบ Endless</button><button class="btn alt" data-act="menu" data-en="Menu">เมนู</button></div></div>
+    <div class="row"><button class="btn go" data-act="retry" data-en="Play again">เล่นอีกครั้ง</button><button class="btn alt" data-act="endless" data-en="Keep going (endless)" hidden>สู้ต่อไม่จำกัดเวฟ</button><button class="btn alt up" data-act="grow" data-en="Upgrade">อัพพลัง</button><button class="btn alt" data-act="menu" data-en="Menu">เมนู</button></div></div>
   </section>
 </main>
 <script type="module" src="src/main.js"></script>

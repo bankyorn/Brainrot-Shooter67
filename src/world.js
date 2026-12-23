@@ -1,100 +1,175 @@
-import { MAP, MAPS } from './config.js';
-import { G, clamp, rand, dist } from './state.js';
+// กริดของด่าน: ผนัง การชน เส้นสายตา และทางเดินของผี ใช้ข้อมูลชุดเดียวกันทั้งหมด
+import { MAP } from './config.js';
+import { G, clamp } from './state.js';
 
+export const T = 48; // ขนาดช่อง
 // ชนิดของ: h ความสูง, solids วงกันชน [dx, dy, r], light แสง [dx, dy, รัศมี, ความแรง]
-const KIND = {
-  house: { sprite: 'prop_house', h: 235, solids: [[-52, -46, 58], [48, -46, 58]], light: [40, -90, 190, 0.8] },
-  tree: { sprite: 'prop_tree', h: 250, solids: [[0, -18, 34]] },
-  fence: { sprite: 'prop_fence', h: 110, solids: [[-44, -14, 14], [-22, -24, 14], [0, -34, 14], [22, -44, 14], [44, -54, 14]] },
-  jar: { sprite: 'prop_jar', h: 66, solids: [[0, -14, 24]] },
-  chedi: { h: 320, solids: [[0, -64, 84]] },
-  sala: { h: 270, solids: [[-66, -62, 50], [0, -56, 56], [62, -66, 50]], light: [0, -70, 130, 0.45] },
-  grave: { h: 124, solids: [[-34, -46, 28], [18, -34, 30]] },
-  coffin: { h: 110, solids: [[-34, -26, 24], [0, -36, 24], [32, -46, 22]], light: [0, -50, 90, 0.6] },
-  candles: { h: 72, solids: [], light: [0, -30, 230, 0.95] },
-  deadtree: { h: 250, solids: [[0, -18, 32]] },
+export const KINDS = {
+ hospital: {
   bed: { h: 132, solids: [[-28, -56, 24], [0, -42, 26], [28, -28, 24]] },
   curtain: { h: 160, solids: [[-42, -42, 12], [-21, -34, 12], [0, -26, 12], [21, -18, 12], [42, -10, 12]] },
   operating: { h: 170, solids: [[-28, -30, 28], [14, -38, 30]], light: [-10, -70, 190, 0.9] },
   wheelchair: { h: 92, solids: [[0, -20, 24]] },
-  cabinet: { h: 160, solids: [[-14, -26, 26], [20, -34, 24]] },
-  wall: { h: 215, solids: [[-68, -20, 18], [-42, -32, 18], [-14, -46, 18], [14, -60, 18], [42, -74, 18], [66, -86, 16]] },
-  ferris: { h: 460, solids: [[-78, -46, 46], [0, -36, 46], [84, -70, 46]], light: [0, -250, 330, 0.75] },
-  carousel: { h: 310, solids: [[-68, -62, 56], [0, -58, 64], [68, -62, 56]], light: [0, -130, 260, 0.8] },
-  booth: { h: 215, solids: [[-40, -40, 40], [20, -54, 40], [58, -72, 30]], light: [20, -110, 170, 0.8] },
-  tent: { h: 290, solids: [[-64, -72, 60], [0, -64, 66], [64, -72, 60]] },
-  cotton: { h: 172, solids: [[-22, -28, 28], [20, -32, 28]], light: [-10, -90, 130, 0.7] },
-  lights: { h: 240, solids: [[0, -8, 13]], light: [0, -150, 260, 0.75] },
-  boat: { h: 100, solids: [[-54, -22, 22], [-18, -34, 24], [18, -46, 24], [52, -60, 20]], light: [-50, -34, 150, 0.8] },
-  shrine: { h: 220, solids: [[0, -10, 18]], light: [0, -130, 190, 0.8] },
-  mangrove: { h: 280, solids: [[-32, -30, 34], [32, -30, 34]] },
-  stilt: { h: 280, solids: [[-46, -62, 48], [42, -66, 50]], light: [50, -120, 150, 0.6] },
-  lotus: { h: 92, solids: [], flat: true },
+  cabinet: { h: 150, solids: [[-14, -26, 26], [20, -34, 24]] },
+ },
+ village: {
+  house: { h: 200, solids: [[-46, -44, 40], [6, -40, 42], [54, -50, 30]], light: [20, -70, 230, 0.85] },
+  tree: { h: 205, solids: [[0, -18, 28]] },
+  jar: { h: 78, solids: [[0, -18, 25]] },
+  fence: { h: 84, solids: [[-30, -18, 12], [-10, -24, 12], [10, -30, 12], [30, -36, 12]] },
+ },
+ graveyard: {
+  chedi: { h: 200, solids: [[-26, -40, 38], [26, -40, 38]] },
+  sala: { h: 205, solids: [[-50, -50, 40], [2, -46, 44], [54, -56, 36]] },
+  deadtree: { h: 200, solids: [[0, -16, 24]] },
+  grave: { h: 112, solids: [[-28, -40, 24], [16, -32, 28]] },
+  coffin: { h: 108, solids: [[-28, -28, 22], [6, -36, 24], [36, -48, 18]] },
+  candles: { h: 64, solids: [[0, -22, 26]], light: [0, -30, 230, 0.95] },
+ },
+ carnival: {
+  tent: { h: 200, solids: [[-52, -46, 40], [0, -40, 44], [52, -46, 40]] },
+  carousel: { h: 190, solids: [[-34, -42, 42], [34, -42, 42]], light: [0, -90, 250, 0.85] },
+  ferris: { h: 215, solids: [[-30, -28, 28], [26, -34, 30]], light: [0, -120, 240, 0.7] },
+  booth: { h: 150, solids: [[-30, -32, 28], [18, -38, 30]], light: [20, -80, 180, 0.8] },
+  cotton: { h: 118, solids: [[-14, -20, 22], [18, -24, 20]] },
+  lights: { h: 190, solids: [[0, -8, 12]], light: [0, -130, 240, 0.85] },
+ },
+ swamp: {
+  stilt: { h: 200, solids: [[-32, -34, 34], [0, -40, 32], [36, -44, 32]], light: [24, -90, 170, 0.6] },
+  mangrove: { h: 195, solids: [[0, -30, 42]] },
+  shrine: { h: 160, solids: [[0, -12, 18]], light: [0, -95, 190, 0.85] },
+  boat: { h: 78, solids: [[-36, -22, 20], [0, -34, 22], [38, -46, 18]] },
+  lotus: { h: 74, solids: [], flat: true },
+ },
 };
-// ผังแต่ละแมป: [ชนิด, x, y] โดย y คือแนวเท้าของวัตถุ จุดเกิดผู้เล่นอยู่ราว (1200, 960)
-const LAYOUTS = {
-  village: [['house', 480, 480], ['house', 1880, 430], ['house', 520, 1430], ['house', 1900, 1460], ['house', 1200, 330],
-    ['tree', 800, 760], ['tree', 1640, 820], ['tree', 220, 940], ['tree', 2200, 980], ['tree', 1080, 1560], ['tree', 1500, 1300], ['tree', 180, 240], ['tree', 2230, 220], ['tree', 200, 1690], ['tree', 2240, 1700],
-    ['fence', 860, 460], ['fence', 1560, 520], ['fence', 860, 1320], ['fence', 1690, 1130], ['fence', 330, 1160],
-    ['jar', 690, 560], ['jar', 1720, 640], ['jar', 740, 1460], ['jar', 2110, 1370], ['jar', 1390, 700], ['jar', 1000, 1130], ['jar', 1980, 720]],
-  graveyard: [['chedi', 1200, 470], ['chedi', 330, 1430], ['chedi', 2080, 1500], ['sala', 420, 520], ['sala', 1980, 560],
-    ['grave', 760, 700], ['grave', 960, 780], ['grave', 1460, 760], ['grave', 1680, 860], ['grave', 700, 1180], ['grave', 920, 1300], ['grave', 1480, 1260], ['grave', 1700, 1340], ['grave', 1200, 1440], ['grave', 480, 960], ['grave', 1960, 1040], ['grave', 820, 1640], ['grave', 1560, 1660],
-    ['coffin', 1130, 660], ['coffin', 620, 1500], ['coffin', 1820, 1240], ['coffin', 1540, 470], ['coffin', 230, 800],
-    ['deadtree', 180, 330], ['deadtree', 2230, 330], ['deadtree', 760, 380], ['deadtree', 1080, 1130], ['deadtree', 2220, 1130], ['deadtree', 1330, 1720], ['deadtree', 160, 1740],
-    ['candles', 1320, 960], ['candles', 1020, 560], ['candles', 560, 760], ['candles', 1820, 700], ['candles', 800, 1440], ['candles', 1560, 1120], ['candles', 1880, 1640], ['candles', 380, 1160], ['candles', 1300, 1560], ['candles', 2160, 860]],
-  hospital: [['wall', 620, 520], ['wall', 760, 455], ['wall', 1720, 560], ['wall', 1860, 495], ['wall', 560, 1420], ['wall', 1640, 1480], ['wall', 1780, 1415], ['wall', 1060, 1640], ['wall', 1180, 340],
-    ['bed', 340, 460], ['bed', 480, 760], ['bed', 960, 620], ['bed', 1480, 420], ['bed', 2060, 760], ['bed', 340, 1180], ['bed', 820, 1240], ['bed', 1500, 1260], ['bed', 2060, 1240], ['bed', 1380, 1600], ['bed', 800, 1640], ['bed', 2140, 340],
-    ['curtain', 480, 500], ['curtain', 1080, 660], ['curtain', 1600, 440], ['curtain', 480, 1220], ['curtain', 1640, 1130], ['curtain', 2180, 1280], ['curtain', 720, 940],
-    ['operating', 1240, 720], ['operating', 260, 1540], ['operating', 2100, 1600], ['operating', 1780, 860],
-    ['cabinet', 180, 280], ['cabinet', 1000, 300], ['cabinet', 1960, 360], ['cabinet', 200, 900], ['cabinet', 2260, 1000], ['cabinet', 620, 1720], ['cabinet', 1620, 1740],
-    ['wheelchair', 860, 860], ['wheelchair', 1440, 900], ['wheelchair', 1120, 1280], ['wheelchair', 1880, 1080], ['wheelchair', 560, 1050], ['wheelchair', 1320, 1420]],
-  carnival: [['ferris', 420, 620], ['carousel', 1760, 620], ['tent', 1180, 470], ['tent', 480, 1520], ['tent', 2060, 1560],
-    ['booth', 820, 560], ['booth', 2160, 700], ['booth', 900, 1420], ['booth', 1500, 1500], ['booth', 240, 1130], ['booth', 1480, 560],
-    ['cotton', 700, 1200], ['cotton', 1720, 1180], ['cotton', 1240, 1700], ['cotton', 1960, 330], ['cotton', 640, 300],
-    ['lights', 1000, 1080], ['lights', 1420, 1160], ['lights', 720, 680], ['lights', 1960, 1100], ['lights', 480, 1080], ['lights', 1180, 1340], ['lights', 1720, 1640], ['lights', 180, 1690], ['lights', 2240, 1240], ['lights', 1320, 640]],
-  swamp: [['stilt', 420, 500], ['stilt', 1980, 560], ['stilt', 560, 1560], ['stilt', 1860, 1600],
-    ['mangrove', 200, 860], ['mangrove', 860, 420], ['mangrove', 1540, 420], ['mangrove', 2220, 960], ['mangrove', 1020, 1640], ['mangrove', 220, 1720], ['mangrove', 2230, 260], ['mangrove', 1480, 1360], ['mangrove', 180, 280], ['mangrove', 820, 1160],
-    ['shrine', 1200, 640], ['shrine', 340, 1240], ['shrine', 2060, 1240], ['shrine', 1320, 1720],
-    ['boat', 640, 830], ['boat', 1700, 760], ['boat', 1180, 1420], ['boat', 2140, 1700], ['boat', 1200, 260],
-    ['lotus', 520, 920], ['lotus', 700, 1000], ['lotus', 1640, 920], ['lotus', 1840, 860], ['lotus', 1080, 1330], ['lotus', 1280, 1290], ['lotus', 1010, 280], ['lotus', 2050, 1420]],
-};
-// บึงน้ำ [x, y, rx, ry] และแนวรางรถไฟ
-export const WATER = [[610, 900, 260, 130], [1740, 850, 270, 125], [1180, 1330, 300, 110], [1130, 250, 330, 95], [2090, 1440, 200, 110], [330, 1380, 180, 90]];
-export const TRACK = 830;
-export let props = [], solids = [];
-const PRE = { village: 'prop' };
-export function setMap(key) {
-  props = LAYOUTS[key].map(([kind, x, y]) => ({ kind, x, y, lit: true, sprite: `${PRE[key] || key}_${kind}`, ...KIND[kind] }));
-  solids = props.flatMap(p => p.solids.map(([dx, dy, r]) => ({ x: p.x + dx, y: p.y + dy, r })));
-}
-export const mapSprites = key => [...new Set(LAYOUTS[key].map(([k]) => `${PRE[key] || key}_${k}`)), MAPS[key].tile, ...(key === 'swamp' ? ['swamp_water'] : [])];
-export const inWater = (x, y) => G.map === 'swamp' && WATER.some(([a, b, rx, ry]) => ((x - a) / rx) ** 2 + ((y - b) / ry) ** 2 < 0.92);
+// solid: 0 ว่าง, 1 ผนัง, 2 ประตูปิด, 3 ประตูล็อก
+export const L = { w: 0, h: 0, solid: new Uint8Array(0), nav: new Uint8Array(0), room: new Int16Array(0), seen: new Uint8Array(0), seenV: 0, rooms: [], doors: [], props: [], solids: [], chests: [], view: [], flow: null, flowAt: -1 };
 
-export function collide(e, r) {
-  for (const s of solids) {
-    const dx = e.x - s.x, dy = e.y - s.y, d = Math.hypot(dx, dy), min = r + s.r;
-    if (d >= min) continue;
-    const nx = d ? dx / d : 1, ny = d ? dy / d : 0;
-    e.x = s.x + nx * min; e.y = s.y + ny * min;
-    e.bump = { x: -ny, y: nx }; // ทิศเลี้ยวอ้อมสิ่งกีดขวาง
+export const wallAt = (x, y) => {
+  const c = Math.floor(x / T), r = Math.floor(y / T);
+  return c < 0 || r < 0 || c >= L.w || r >= L.h || L.solid[r * L.w + c] > 0;
+};
+export const roomAt = (x, y) => { const c = Math.floor(x / T), r = Math.floor(y / T); return c < 0 || r < 0 || c >= L.w || r >= L.h ? -1 : L.room[r * L.w + c]; };
+const see = i => { if (!L.seen[i]) { L.seen[i] = 1; L.seenV++; } };
+const hit = { d: 0, side: -1 };
+// ยิงเส้นตรงไปในกริด คืนระยะที่ชนผนัง (side 0 = ผนังแนวตั้ง, 1 = แนวนอน, -1 = ไม่ชน)
+export function cast(x, y, dx, dy, max, mark) {
+  let c = Math.floor(x / T), r = Math.floor(y / T);
+  const ax = Math.abs(dx), ay = Math.abs(dy), sx = dx > 0 ? 1 : -1, sy = dy > 0 ? 1 : -1, ix = ax > 1e-9 ? T / ax : 1e9, iy = ay > 1e-9 ? T / ay : 1e9;
+  let tx = ax > 1e-9 ? (dx > 0 ? (c + 1) * T - x : x - c * T) / ax : 1e9, ty = ay > 1e-9 ? (dy > 0 ? (r + 1) * T - y : y - r * T) / ay : 1e9;
+  for (;;) {
+    let side;
+    if (tx < ty) { hit.d = tx; tx += ix; c += sx; side = 0; } else { hit.d = ty; ty += iy; r += sy; side = 1; }
+    if (hit.d >= max) { hit.d = max; hit.side = -1; return hit; }
+    if (c < 0 || r < 0 || c >= L.w || r >= L.h) { hit.side = side; return hit; }
+    const i = r * L.w + c;
+    if (mark) see(i);
+    if (L.solid[i]) { if (mark && side && dy < 0) { if (r > 0) see(i - L.w); if (r > 1) see(i - 2 * L.w); } hit.side = side; return hit; }
   }
 }
-export function bound(e, r) { e.x = clamp(e.x, r + 20, MAP.w - r - 20); e.y = clamp(e.y, r + 50, MAP.h - r - 10); }
-export const blocked = (x, y) => solids.some(s => (x - s.x) ** 2 + (y - s.y) ** 2 < (s.r * 0.85) ** 2);
+export function los(a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+  return d < 1 || cast(a.x, a.y, dx / d, dy / d, d).side < 0;
+}
+// จุดปลายที่ไม่ทะลุผนัง
+export function clip(x, y, tx, ty, pad = 22) {
+  const dx = tx - x, dy = ty - y, d = Math.hypot(dx, dy);
+  if (d < 1) return { x, y };
+  const h = cast(x, y, dx / d, dy / d, d), k = h.side < 0 ? d : Math.max(0, h.d - pad);
+  return { x: x + dx / d * k, y: y + dy / d * k };
+}
+const touches = (x, y, r) => {
+  for (let a = Math.floor((y - r) / T); a <= Math.floor((y + r) / T); a++) for (let c = Math.floor((x - r) / T); c <= Math.floor((x + r) / T); c++) {
+    if (c >= 0 && a >= 0 && c < L.w && a < L.h && !L.solid[a * L.w + c]) continue;
+    const nx = clamp(x, c * T, c * T + T), ny = clamp(y, a * T, a * T + T);
+    if ((x - nx) ** 2 + (y - ny) ** 2 < r * r) return true;
+  }
+  return false;
+};
+export const roomy = (x, y, r) => !touches(x, y, r);
+// วาร์ปไปข้างหน้าแบบหยุดก่อนชนผนัง
+export function leap(e, tx, ty, r) {
+  const dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy), n = Math.ceil(d / 8);
+  let x = e.x, y = e.y;
+  for (let i = 1; i <= n; i++) { const a = e.x + dx * i / n, b = e.y + dy * i / n; if (touches(a, b, r - 2)) break; x = a; y = b; }
+  e.x = x; e.y = y;
+}
+// ดันออกจากผนัง แล้วดันออกจากของในห้อง (ผีลอยผ่านของได้ แต่ผ่านผนังไม่ได้)
+export function collide(e, r, floats) {
+  if (!floats) for (const s of L.solids) {
+    const dx = e.x - s.x, dy = e.y - s.y, min = r + s.r;
+    if (Math.abs(dx) >= min || Math.abs(dy) >= min) continue;
+    const d = Math.hypot(dx, dy); if (d >= min) continue;
+    const nx = d ? dx / d : 1, ny = d ? dy / d : 0;
+    e.x = s.x + nx * min; e.y = s.y + ny * min; e.bump = { x: -ny, y: nx };
+  }
+  for (let pass = 0; pass < 2; pass++) for (let a = Math.floor((e.y - r) / T); a <= Math.floor((e.y + r) / T); a++) for (let c = Math.floor((e.x - r) / T); c <= Math.floor((e.x + r) / T); c++) {
+    if (c >= 0 && a >= 0 && c < L.w && a < L.h && !L.solid[a * L.w + c]) continue;
+    const nx = clamp(e.x, c * T, c * T + T), ny = clamp(e.y, a * T, a * T + T), dx = e.x - nx, dy = e.y - ny, d = Math.hypot(dx, dy);
+    if (d >= r || d < 1e-6) continue;
+    e.x = nx + dx / d * r; e.y = ny + dy / d * r;
+  }
+  if (wallAt(e.x, e.y)) { if (e.gx !== undefined) { e.x = e.gx; e.y = e.gy; } } else { e.gx = e.x; e.gy = e.y; }
+}
+export function bound(e, r) { e.x = clamp(e.x, r, MAP.w - r); e.y = clamp(e.y, r, MAP.h - r); }
+export const blocked = (x, y) => L.solids.some(s => (x - s.x) ** 2 + (y - s.y) ** 2 < (s.r * 0.85) ** 2);
 export const outside = p => p.x < 0 || p.y < 0 || p.x > MAP.w || p.y > MAP.h;
+export const inWater = (x, y) => (L.pools || []).some(p => ((x - p.x) / p.rx) ** 2 + ((y - p.y) / p.ry) ** 2 < 0.92);
 
-export function spawnPoint(h) {
-  const { x, y, w, h: vh } = G.cam;
-  let best = null, bd = -1;
-  for (let i = 0; i < 60; i++) {
-    const p = { x: rand(50, MAP.w - 50), y: rand(90, MAP.h - 30) };
-    if (blocked(p.x, p.y)) continue;
-    const off = p.x < x - 70 || p.x > x + w + 70 || p.y < y - 20 || p.y > y + vh + h + 20;
-    const d = dist(p, G.player);
-    if (off && d < 1100) return p;
-    if (d > bd) { bd = d; best = p; }
+// ระยะเดินจากจุดหนึ่งไปทุกช่อง ผ่านประตูธรรมดาได้ ผ่านประตูล็อกไม่ได้ (all = ผ่านได้ทุกประตู ใช้ตรวจผัง)
+const queue = new Int32Array(20000);
+export function field(x, y, all) {
+  const n = L.w * L.h, f = new Int16Array(n).fill(-1); let a = 0, b = 0;
+  const s = Math.floor(y / T) * L.w + Math.floor(x / T); f[s] = 0; queue[b++] = s;
+  while (a < b) {
+    const i = queue[a++];
+    for (const j of [i - 1, i + 1, i - L.w, i + L.w]) {
+      if (f[j] !== -1 || j < 0 || j >= n) continue;
+      const v = L.solid[j]; if (v === 1 || (v === 3 && !all) || L.nav[j]) continue;
+      f[j] = f[i] + 1; queue[b++] = j;
+    }
+  }
+  return f;
+}
+export function track(p, dt) { // อัปเดตทางเดินของผีเมื่อผู้เล่นย้ายช่อง
+  const i = Math.floor(p.y / T) * L.w + Math.floor(p.x / T);
+  if (i !== L.flowAt) { L.flowAt = i; L.flow = field(p.x, p.y); }
+}
+// เดินตรงได้ไหมโดยไม่ชนผนังและไม่ชนของ
+function straight(a, b) {
+  if (!los(a, b)) return false;
+  const d = Math.hypot(b.x - a.x, b.y - a.y), n = Math.ceil(d / 12), px = -(b.y - a.y) / d * 14, py = (b.x - a.x) / d * 14;
+  for (let i = 1; i <= n; i++) { const x = a.x + (b.x - a.x) * i / n, y = a.y + (b.y - a.y) * i / n; for (const s of [-1, 1]) { const j = Math.floor((y + py * s) / T) * L.w + Math.floor((x + px * s) / T); if (L.nav[j] || L.solid[j] === 1) return false; } }
+  return true;
+}
+// จุดถัดไปที่ควรเดินไปตาม field โดยมองข้ามไปไกลที่สุดเท่าที่ทางโล่ง
+export function wayTo(e, f) {
+  let c = Math.floor(e.x / T), r = Math.floor(e.y / T), i = r * L.w + c, best = null;
+  if (f[i] < 0) { // ยืนชิดของอยู่ ใช้ช่องข้าง ๆ ที่ใกล้สุด
+    let m = 1e9;
+    for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const j = i + a * L.w + b, v = f[j], w = (v + 1) * 4 + a * a + b * b; if (v >= 0 && w < m && los(e, { x: (c + b + 0.5) * T, y: (r + a + 0.5) * T })) { m = w; best = j; } }
+    if (best === null) return null;
+    return { x: (best % L.w + 0.5) * T, y: (Math.floor(best / L.w) + 0.5) * T };
+  }
+  for (let k = 0; k < 9 && f[i] > 0; k++) {
+    let n = i; for (const j of [i - 1, i + 1, i - L.w, i + L.w]) if (f[j] >= 0 && f[j] < f[n]) n = j;
+    if (n === i) break; i = n;
+    const q = { x: (i % L.w + 0.5) * T, y: (Math.floor(i / L.w) + 0.5) * T };
+    if (k && !straight(e, q)) break;
+    best = q;
+    if (L.solid[i]) break;
   }
   return best;
+}
+// พื้นที่ที่ผู้เล่นมองเห็นจริง เป็นรูปหลายเหลี่ยมรอบตัว
+const RAYS = 400, DIR = Array.from({ length: RAYS }, (_, i) => [Math.cos(i / RAYS * Math.PI * 2), Math.sin(i / RAYS * Math.PI * 2)]);
+export function look(p) {
+  const v = L.view; see(Math.floor(p.y / T) * L.w + Math.floor(p.x / T));
+  for (let i = 0; i < RAYS; i++) {
+    const [dx, dy] = DIR[i], h = cast(p.x, p.y, dx, dy, 1000, true);
+    v[i * 2] = p.x + dx * h.d + (h.side === 0 ? Math.sign(dx) * 14 : 0);
+    v[i * 2 + 1] = p.y + dy * h.d + (h.side === 1 ? (dy < 0 ? -128 : 16) : 0); // ผนังด้านบนเห็นหน้าผนังเต็มความสูง
+  }
 }
 export function resizeCamera(w, h) {
   const c = G.cam;
@@ -106,4 +181,28 @@ export function follow(dt, snap) {
   const c = G.cam, p = G.player, k = snap ? 1 : 1 - Math.exp(-9 * dt);
   c.x += (clamp(p.x + Math.cos(p.angle) * 50 - c.w / 2, 0, MAP.w - c.w) - c.x) * k;
   c.y += (clamp(p.y - 40 + Math.sin(p.angle) * 40 - c.h / 2, 0, MAP.h - c.h) - c.y) * k;
+}
+
+// พื้นที่ที่ผู้เล่นยืนได้จริงและเดินถึงจากจุดเริ่ม ตารางละ 8px (นับประตูทุกบานว่าเปิด)
+const CELL = 8, BODY = 17; let reach = null, rw = 0, rh = 0;
+export function mapReach(x, y) {
+  rw = L.w * T / CELL; rh = L.h * T / CELL; reach = new Uint8Array(rw * rh);
+  const block = (l, t, r, b, hit) => { for (let j = Math.max(0, Math.floor(t / CELL)); j <= Math.min(rh - 1, Math.floor(b / CELL)); j++) for (let i = Math.max(0, Math.floor(l / CELL)); i <= Math.min(rw - 1, Math.floor(r / CELL)); i++) if (hit((i + 0.5) * CELL, (j + 0.5) * CELL)) reach[j * rw + i] = 1; };
+  for (let r = 0; r < L.h; r++) for (let c = 0; c < L.w; c++) if (L.solid[r * L.w + c] === 1) { const l = c * T, t = r * T; block(l - BODY, t - BODY, l + T + BODY, t + T + BODY, (a, b) => Math.hypot(a - clamp(a, l, l + T), b - clamp(b, t, t + T)) < BODY); }
+  for (const s of L.solids) { const R = s.r + BODY; block(s.x - R, s.y - R, s.x + R, s.y + R, (a, b) => Math.hypot(a - s.x, b - s.y) < R); }
+  const q = [Math.floor(y / CELL) * rw + Math.floor(x / CELL)]; reach[q[0]] = 2;
+  for (let a = 0; a < q.length; a++) for (const j of [q[a] - 1, q[a] + 1, q[a] - rw, q[a] + rw]) if (reach[j] === 0) { reach[j] = 2; q.push(j); }
+}
+// ยืนตรงนี้ได้และเดินถึงไหม / จุดที่ยืนได้ใกล้ที่สุด (ของที่ดรอปหลังเฟอร์นิเจอร์จะได้เก็บได้เสมอ)
+export const standable = (x, y) => reach[Math.floor(y / CELL) * rw + Math.floor(x / CELL)] === 2;
+export function nearStand(x, y) {
+  if (standable(x, y)) return { x, y };
+  for (let r = 1; r < 24; r++) { let b = null, m = 1e9; for (let i = -r; i <= r; i++) for (const [a, c] of [[i, -r], [i, r], [-r, i], [r, i]]) { const d = a * a + c * c; if (d < m && standable(x + a * CELL, y + c * CELL)) { m = d; b = { x: x + a * CELL, y: y + c * CELL }; } } if (b) return b; }
+  return { x, y };
+}
+// หลุดเข้าไปในซอกหลังของ (เช่น พุ่งอัดเตียง) ให้กลับไปจุดล่าสุดที่เดินออกได้
+export function stayReachable(p) {
+  const c = Math.floor(p.x / CELL), r = Math.floor(p.y / CELL);
+  for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) if (reach[(r + b) * rw + c + a] === 2) { p.safeX = p.x; p.safeY = p.y; return; }
+  if (p.safeX !== undefined) { p.x = p.gx = p.safeX; p.y = p.gy = p.safeY; }
 }

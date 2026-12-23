@@ -22,6 +22,9 @@ All files are mixed, pitched and reverberated from the recordings below.
 | hits/flesh | toxicwafflezz | CC-BY 3.0 | https://freesound.org/people/toxicwafflezz/sounds/150839/ |
 | hits/fist_flesh | CGEffex | CC-BY 4.0 | https://freesound.org/people/CGEffex/sounds/98341/ |
 | hits/hard | kMoon | CC-BY 3.0 | https://freesound.org/people/kMoon/sounds/90782/ |
+| hits/knife_hard | geoffbarkman | CC-BY 4.0 | https://freesound.org/people/geoffbarkman/sounds/53442/ |
+| key | LG | CC-BY 4.0 | https://freesound.org/people/LG/sounds/73093/ |
+| grenade_pickup | Halleck | CC-BY 4.0 | https://freesound.org/people/Halleck/sounds/121705/ |
 | hits/dog_growl | juskiddink | CC-BY 4.0 | https://freesound.org/people/juskiddink/sounds/121565/ |
 | footsteps wood / tile / water | swuing, ceberation, EminYILDIRIM | CC-BY 3.0 / 4.0 | https://freesound.org/people/swuing/sounds/38876/ , https://freesound.org/people/ceberation/sounds/235524/ , https://freesound.org/people/EminYILDIRIM/sounds/608663/ |
 | footsteps metal | Eelke | CC-BY 4.0 | https://freesound.org/people/Eelke/sounds/462598/ |
@@ -33,6 +36,12 @@ All files are mixed, pitched and reverberated from the recordings below.
 LeMudCrab (mg), duesto (shotgun), Paul368 (shotgun pump), superfreq (launch), aoristos และ Stefan021 (chainsaw), shastrocks (flamer), ReadeOnly (explosion),
 artisticdude (zombies), tcrocker68, pushkin และ Archeos (screams), teqstudios (laugh), JohnsonBrandEditing (pain), lmbubec และ MrPokephile (knife flesh), gprosser (splat),
 Mixedupmoviestuff และ newagesoup (flesh), blukotek (bones), Ali_6868 (gravel), Julien Matthey (fireball), Electroviolence (swoosh), Planman (puff), davidou (gas leak), cityrocker (whistle),
-wadaltmon, ani_music, RazzDaSpazz และ vabadus (reload), JohnDelayniKIng และ lensflare8642 (shells), freefire66 และ Qat (knife), jberkuta14 (door), thecluegeek (switch)
+wadaltmon, ani_music, RazzDaSpazz และ vabadus (reload), JohnDelayniKIng และ lensflare8642 (shells), freefire66 และ Qat (knife), jberkuta14 (door), thecluegeek (switch), borq1 (knuckles), Mortifreshman (launcher switch), j1987 (powergun reload), rakurka (ricochet)
 
-เพลงเมนู: **The 9th Circle** โดย Joth (CC0) https://opengameart.org/content/the-9th-circle
+เสียงตอนตาย (died): เรียบเรียงใหม่สำหรับเกมนี้ จากเสียงวงออร์เคสตราอัดจริง **VSCO-2 Community Edition** โดย Sam Gossner / Versilian Studios (CC0) https://github.com/sgossner/VSCO-2-CE
+
+เสียงกระซิบ ลมหายใจ เคาะ และเสียงตกใจ (whisper, breath, knock, jump): ดัดแปลงจากเสียงคนและเสียงของอัดจริงข้างบน (moan, laugh, scream, zombie, wood, slam, boom, glass)
+
+## เพลงพื้นหลัง
+
+**Insistent** โดย yd (CC0 ตัดให้วนต่อเนื่องและปรับความดัง) https://opengameart.org/content/insistent-background-loop
