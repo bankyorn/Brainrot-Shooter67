@@ -64,6 +64,7 @@ Then open http://localhost:8000. Opening `index.html` directly will not work; th
 | `src/config.js` | Balance: heroes, weapons, ghosts, maps, prices |
 | `src/` | Game code (plain JavaScript and Canvas) |
 | `assets/` | Images, fonts and sounds used by the game |
+| `tools/stamp.py` | Run after editing `src/` or `style.css`, so browsers load the new files |
 | `art_raw/`, `tools/` | Original art and build scripts from Beta V1 |
 | [`PLAN.en.md`](PLAN.en.md) | Game plan |
 
@@ -123,6 +124,7 @@ python3 -m http.server 8000
 | `src/config.js` | ปรับความยาก: ตัวละคร อาวุธ ผี แมป ราคา |
 | `src/` | โค้ดเกม (JavaScript และ Canvas ล้วน) |
 | `assets/` | ภาพ ฟอนต์ และเสียงที่เกมใช้ |
+| `tools/stamp.py` | รันทุกครั้งหลังแก้ `src/` หรือ `style.css` เพื่อให้เบราว์เซอร์โหลดไฟล์ใหม่ |
 | `art_raw/`, `tools/` | ภาพต้นฉบับและสคริปต์ของ Beta V1 |
 | [`PLAN.md`](PLAN.md) | แผนเกม |
 
