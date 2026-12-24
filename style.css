@@ -274,3 +274,25 @@ body:not(.waving) #score, body:not(.waving) #combo { display: none; }
 .waving #over-stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: center; gap: 14px 34px; }
 #menu[data-tab=blades] .stage img { padding: 60px 8% 0; }
 .wield { display: flex; flex-wrap: wrap; gap: 6px; } .wield button { height: 46px; min-width: 62px; padding: 4px 8px; border: 1px solid #6b5558; border-radius: 6px; background: #120a0c; font-size: 14px; } .wield img { width: 56px; height: 100%; object-fit: contain; } .wield button:hover { border-color: var(--red); } .wield [aria-pressed=true] { border-color: #ff6a76; background: #3a0912; }
+
+/* ---------- โทรศัพท์ (ตอนเล่น): ของบนจอเล็กลง ปุ่มโค้งรอบนิ้วโป้ง พื้นที่แตะกว้างกว่าที่เห็น ---------- */
+@media (max-height: 480px), (max-width: 720px) {
+  .touch .tl { gap: 4px; top: calc(8px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); } .touch .tr { top: calc(8px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); }
+  .touch .bar.hp { width: 112px; height: 17px; font-size: 11px; line-height: 14px; } .touch .bar.ar { width: 112px; height: 7px; } .touch .purse { font-size: 13px; } .touch .purse .coin { width: 14px; height: 14px; }
+  .touch:not(.big-map) #map { width: 86px; height: 86px; border-width: 2px; margin: 3px; box-shadow: 0 0 0 2px #1c0d08, 0 0 0 3px #6d1020, 0 3px 10px #000a; }
+  .touch .tr .icon { position: relative; min-width: 36px; height: 32px; padding: 0 8px; margin: 0 0 0 6px; font-size: 13px; line-height: 1; } .touch .tr .icon svg { width: 16px; height: 16px; }
+  .touch .icon::after { content: ''; position: absolute; inset: -8px -3px; }
+  .touch .tc { top: calc(8px + env(safe-area-inset-top)); } .touch #floor { font-size: 14px; } .touch #goal { font-size: 12px; } .touch #boss { font-size: 12px; } .touch #boss .bar { height: 9px; }
+  .touch .hp span { font-size: 11px; line-height: 15px; } .touch #score { font-size: 15px; line-height: 1.2; margin-top: 6px; } .touch #combo { font-size: 11px; width: fit-content; margin-left: auto; } .touch #combo b { font-size: 20px; }
+  /* อาวุธ: แถวเดียว บอกแค่กระสุน */
+  .touch .slot { flex: none; width: 46px; height: 34px; padding: 3px; border-width: 2px; overflow: visible; } .touch .slot::before { content: ''; position: absolute; inset: -9px -4px; }
+  .touch .bc { bottom: calc(6px + env(safe-area-inset-bottom)); max-width: none; } .touch #weapons { margin-bottom: 1px; } .touch #gun { display: none; } .touch #ammo { font-size: 15px; line-height: 1.2; }
+  /* ปุ่มขวา: วางเป็นวงรอบปุ่มโจมตี ห่างเท่ากันทุกปุ่ม */
+  .touch .pads { transform: none; right: calc(8px + env(safe-area-inset-right)); bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .touch .fist { right: 48px; bottom: 48px; width: 76px; height: 76px; box-shadow: none; }
+  .touch .sk, .touch .sk.dash { width: 46px; height: 46px; } .touch .sk::before { content: ''; position: absolute; inset: -5px; border-radius: 50%; } .touch .sk .ring { border-width: 2px; } .touch .sk em { font-size: 19px; } .touch .sk small { display: none; } .touch .sk.locked { display: none; }
+  .touch .sk.dash { right: 137px; bottom: 34px; } .touch .s0 { right: 130px; bottom: 89px; } .touch .s1 { right: 93px; bottom: 129px; } .touch .s2 { right: 40px; bottom: 140px; }
+  .touch .pads .use { right: 196px; bottom: 56px; width: 54px; height: 54px; border-width: 2px; border-radius: 12px; font-size: 11px; } .touch .use svg { width: 22px; margin-bottom: 0; }
+  .touch .pads .fin { right: 152px; bottom: 154px; width: 58px; height: 58px; border-width: 2px; font-size: 11px; } .touch .fin svg { width: 27px; }
+}
+@media (max-width: 720px) and (orientation: portrait) { .touch .pads { bottom: calc(74px + env(safe-area-inset-bottom)); } .touch .pads .fin { right: 84px; bottom: 196px; } .touch .tc { top: calc(48px + env(safe-area-inset-top)); left: 64%; } .touch #boss { top: 40px; } }
