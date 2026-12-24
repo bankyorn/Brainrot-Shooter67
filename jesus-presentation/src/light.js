@@ -1,109 +1,79 @@
-// The picture layer: one ring of light, the sculpture it falls on, and everything the ring turns into.
-// Units: the screen is 1 tall, centre is 0,0, y points up.
+// The picture layer: one ring of light, the bronze it falls on, and everything the ring turns into.
+// Units: the screen is 1 tall, centre is 0,0, y points up. Light is added up in linear values and shown with gamma 2.2.
 (() => {
-const NOISE = `
+const FULL = `attribute vec2 a;varying vec2 v;uniform float asp,zm,zo;void main(){v=(a*vec2(asp,1.)*.5-vec2(0.,zo))/zm;gl_Position=vec4(a,0.,1.);}`;
+// light of the ring as it spreads through the air: a tight halo, a soft bloom and a wide wash
+const RING = `uniform float rr,rw,ri;uniform vec2 rc;uniform vec3 tint;
+float spread(vec2 v){float d=length(v-rc),a=abs(d-rr)*900.;return (exp(-a/7.)*.34+exp(-a/34.)*.13+exp(-a/140.)*.05)*(d<rr?.8:1.)*ri;}`;
+
+// back: plaster wall, its light, the ring
+const BACK = `precision highp float;varying vec2 v;${RING}
+uniform sampler2D grain;uniform float time,px,rp,hollow,wr,wk;uniform vec2 wc;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-uniform sampler2D grain;
-float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return texture2D(grain,(i+f+.5)/64.).r;}
-float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*noise(p);p=mat2(.8,.6,-.6,.8)*p*2.03+7.1;a*=.5;}return s;}`;
-
-const FULL = `attribute vec2 a;varying vec2 v;uniform float asp;void main(){v=a*vec2(asp,1.)*.5;gl_Position=vec4(a,0.,1.);}`;
-
-// back: wall glow, doorway, stone, ring
-const BACK = `precision highp float;varying vec2 v;${NOISE}
-uniform float time,px,rr,rw,ri,rg,disc,stone,roll,door,ds,back;uniform vec2 rc,dc,bc;uniform vec3 tint;
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return texture2D(grain,(i+f+.5)/64.).r-.5;}
 void main(){
- vec3 c=vec3(.0045,.005,.0065);
- vec2 b=v-bc;c+=vec3(.062,.070,.086)*back*exp(-dot(b,b)*3.6)*smoothstep(-.52,.02,v.y-bc.y+.06);
- if(door>.001){
-  vec2 d=(v-dc)/ds;float w=.155,top=.13,floorY=-.30;
-  vec2 e=d+(vec2(fbm(d*16.),fbm(d*16.+9.))-.5)*.012;
-  float arch=e.y>top?length(e-vec2(0.,top))-w:abs(e.x)-w;
-  float s=max(arch,floorY-d.y);
-  vec2 k=e+vec2(.034,-.010);
-  float jamb=max(k.y>top?length(k-vec2(0.,top))-w:abs(k.x)-w,0.);
-  float inside=smoothstep(px,-px,s);
-  vec3 gold=vec3(1.,.80,.47);
-  float glow=exp(-max(s,0.)*7.)*.34+exp(-max(s,0.)*2.2)*.16;
-  float spread=w+(floorY-d.y)*1.25;
-  float spill=d.y<floorY?smoothstep(spread,spread*.35,abs(d.x))*exp((d.y-floorY)*7.)*.85:0.;
-  float rough=.86+.28*fbm(d*vec2(9.,26.));
-  vec2 rp=d*vec2(7.,9.);float rh=fbm(rp),rock=clamp(.80+.5*(rh-.47)+3.4*(fbm(rp+normalize(d+.001)*.22)-rh),.12,1.7);
-  float ground=smoothstep(.006,-.006,d.y-floorY+.004*fbm(v*30.))*smoothstep(.62,.16,abs(d.x));
-  c+=door*gold*(glow*rock*mix(1.,.30,ground)+spill*rough);
-  vec3 lit=mix(vec3(1.,.93,.78),vec3(1.,.985,.95),smoothstep(.28,-.1,length(d-vec2(0.,-.02))));
-  lit=mix(lit,vec3(.86,.55,.25)*(.55+.8*fbm(e*vec2(30.,18.))),smoothstep(0.,.004,jamb));
-  c=mix(c,lit,inside*door);
- }
- vec2 p=v-rc;float len=length(p),an=atan(p.y,p.x);
- float cs=cos(roll),sn=sin(roll);vec2 q=mat2(cs,-sn,sn,cs)*p/max(rr,.01);
- len+=stone*rr*(fbm(q*3.5+5.)-.47)*.055;
- float inDisc=smoothstep(px,-px,len-rr);
- if(disc>.001&&inDisc>0.){
-  vec2 f=vec2(.035,0.);
-  #define HT(z) (fbm((z)*3.6+3.)*1.5+fbm((z)*11.)*.55)
-  float h0=HT(q);vec2 g=vec2(HT(q+f.xy)-h0,HT(q+f.yx)-h0)/f.x;
-  g=mat2(cs,sn,-sn,cs)*g;
-  float e1=clamp(len/max(rr,.01),0.,1.);
-  vec3 n=normalize(vec3(-g*.13+p/max(rr,.01)*pow(e1,9.)*3.2,1.));
-  vec3 toDoor=normalize(vec3(dc-v,.10+.22*(1.-door)));
-  vec3 st=vec3(.36,.28,.20)*(.45+.42*h0)*min(1.,ri+door)*(.02+door*.95*max(dot(n,toDoor)*.72+.28,0.)+.08*max(dot(n,normalize(vec3(-.3,.8,.5))),0.));
-  st+=tint*pow(e1,26.)*.22*ri;
-  c=mix(c,st*stone,inDisc*disc);
- }
- float d=abs(len-rr)-rw*.5;
- float core=smoothstep(px,-px,d);
- float o=max(d,0.);
- float ray=1.+disc*(1.-stone)*(.55*noise(vec2(an*5.,time*.12))+.5*noise(vec2(an*13.,3.-time*.1))-.45);
- float glow=(exp(-o*26.)*.42+exp(-o*7.)*.13*ray+exp(-o*2.4)*.035)*rg;
- if(len<rr)glow*=1.-disc*.97;
- float side=mix(1.,.10+.90*smoothstep(.55,-1.,p.x/max(rr,.01)),stone*door);
- c+=ri*side*(mix(tint,vec3(1.),.62)*core*1.1+tint*glow);
- c+=(hash(gl_FragCoord.xy+fract(time)*61.)-.5)/200.;
+ vec3 cool=vec3(.86,1.,1.14);
+ vec2 w=(v-wc)/vec2(1.25*wr,wr);
+ float tex=1.+.20*noise(v*vec2(62.,17.))+.12*noise(v*vec2(27.,7.)+9.)+.10*noise(v*380.);
+ vec3 c=cool*(exp(-dot(w,w))*wk*tex+.0009);
+ float d=length(v-rc);
+ c+=tint*spread(v)*tex*.55;
+ c*=1.-hollow*clamp((rr-d)*22.,0.,1.);
+ float a=abs(d-rr),core=smoothstep(px,-px,a-rw*.5)*min(ri,1.);
+ c=mix(c,tint*rp*(1.-.1*pow(min(a/(rw*.5),1.),2.)),core);
+ c=pow(clamp(c,0.,1.),vec3(1./2.2));
+ float t=fract(time*7.);c+=(hash(gl_FragCoord.xy+t*61.)+hash(gl_FragCoord.xy+t*37.+11.)-1.)/255.;
  gl_FragColor=vec4(c,1.);}`;
 
-// sculpture: a relief mesh, lit by a key light, a warm bounce and the ring itself
-const BUST_V = `precision highp float;attribute vec2 a;uniform sampler2D surf;uniform float asp,tAsp,depth,size,yaw,pitch;uniform vec2 at;
-varying vec2 uv;varying vec3 w;varying mat3 R;
-void main(){uv=a;float z=texture2D(surf,vec2(a.x,(a.y*.996+2.002)/3.)).r*depth-depth*.42;
+// sculpture: the photograph on a mesh of its own depth, lit by four path-traced light passes
+const BUST_V = `precision highp float;attribute vec2 a;uniform sampler2D relief;uniform float asp,zm,zo,tAsp,size,yaw,pitch;uniform vec2 at,depth;varying vec2 uv;varying float sy;
+void main(){uv=a;float z=mix(depth.x,depth.y,texture2D(relief,a).r)-.20;
  vec3 p=vec3((a.x-.5)*tAsp,.5-a.y,z);
  float c=cos(yaw),s=sin(yaw),c2=cos(pitch),s2=sin(pitch);
- R=mat3(1.,0.,0.,0.,c2,s2,0.,-s2,c2)*mat3(c,0.,-s,0.,1.,0.,s,0.,c);
- p=R*p*size;p.xy*=1./(1.-p.z*.32);p.xy+=at;w=p;
+ p=vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);p=vec3(p.x,c2*p.y-s2*p.z,s2*p.y+c2*p.z);
+ p*=size;p.xy/=1.-p.z*.22;p.xy=(p.xy+at)*zm+vec2(0.,zo);sy=p.y+.5;
  gl_Position=vec4(p.x*2./asp,p.y*2.,-p.z*.4,1.);}`;
-const BUST_F = `precision highp float;varying vec2 uv;varying vec3 w;varying mat3 R;
-uniform sampler2D tex,surf;uniform float lit,key,warm,ri,rr,fade;uniform vec2 rc;uniform vec3 tint,dir;
+const BUST_F = `precision highp float;varying vec2 uv;varying float sy;uniform sampler2D tex,light;
+uniform float lit,lr,lk,ll,lt,rim,cool,fade;uniform vec3 tint;
+float pass(vec2 o){return texture2D(light,(clamp(uv,.002,.998)+o)*.5).r;}
 void main(){vec4 t=texture2D(tex,uv);if(t.a<.02)discard;
- vec2 q=vec2(uv.x,uv.y*.996+.002);vec2 n2=vec2(texture2D(surf,vec2(q.x,q.y/3.)).r,texture2D(surf,vec2(q.x,(q.y+1.)/3.)).r)*2.-1.;vec3 n=normalize(R*vec3(n2,sqrt(max(.03,1.-dot(n2,n2)))));
- vec3 al=pow(t.rgb,vec3(1.45))*1.5;float g=dot(t.rgb,vec3(.33));
- vec3 v=vec3(0.,0.,1.),l=normalize(dir);
- float d=max(dot(n,l),0.);float sp=pow(max(dot(n,normalize(l+v)),0.),26.);
- vec3 c=al*.05;
- c+=key*(al*pow(d,1.35)*2.1+vec3(.95,.97,1.)*sp*(.10+g*.75)*step(.001,d));
- vec3 l2=normalize(vec3(-.92,-.18,.42));float d2=max(dot(n,l2),0.);
- c+=warm*vec3(1.,.47,.22)*(al*pow(d2,1.5)*1.25+pow(max(dot(n,normalize(l2+v)),0.),18.)*g*.32);
- vec3 rim=vec3(0.);
- for(int i=0;i<10;i++){float a=float(i)*.62832;vec3 q=vec3(rc+rr*vec2(cos(a),sin(a)),-.16)-w;float r2=dot(q,q);
-  float k=max(dot(n,normalize(q))+.06,0.);rim+=k*k*(al*1.6+.07+g*.20)/(1.+r2*22.);}
- c+=tint*ri*rim*.95;
- c*=lit*smoothstep(fade-.02,fade+.40,w.y+.5);
- gl_FragColor=vec4(c*t.a,t.a);}`;
+ vec3 al=pow(t.rgb,vec3(2.2));float g=dot(al,vec3(.3333));al=mix(vec3(g),al,.85);
+ vec4 l=vec4(pass(vec2(0.)),pass(vec2(1.,0.)),pass(vec2(0.,1.)),pass(vec2(1.)));
+ vec4 k=pow(l,vec4(2.75));
+ vec3 c=al*(k.x*lr*tint+k.y*lk*mix(vec3(1.,.94,.86),vec3(.95,.98,1.05),cool)+k.z*ll*vec3(1.,.70,.45)+k.w*lt*mix(vec3(1.,.88,.72),vec3(1.),cool));
+ c+=pow(l.x,3.52)*rim*tint*(.02+g*16.);
+ c=c*(1.+c/5.)/(1.+c);
+ c*=1.-.86*pow(clamp((uv.y-.62)/.36,0.,1.),1.2);
+ c*=lit*smoothstep(fade-.02,fade+.30,sy);
+ gl_FragColor=vec4(pow(c,vec3(1./2.2))*t.a,t.a);}`;
 
-// front: photographs already on black, the cross of light
-const GLOW = `precision highp float;varying vec2 v;uniform sampler2D tex;uniform float tAsp,size,amt,rr,disc,px;uniform vec2 at,rc;
-void main(){vec2 q=(v-at)/size;vec2 uv=vec2(q.x/tAsp+.5,.5-q.y);
- if(uv.x<0.||uv.x>1.||uv.y>1.||uv.y<0.)discard;gl_FragColor=vec4(texture2D(tex,uv).rgb*amt*(1.-disc*smoothstep(px,-px,length(v-rc)-rr)),0.);}`;
-const CROSS = `precision highp float;varying vec2 v;uniform float px,amt,tall,wide;uniform vec2 at;uniform vec3 tint;
-float seg(vec2 p,vec2 h){vec2 d=abs(p)-h;return length(max(d,0.))+min(max(d.x,d.y),0.);}
-void main(){vec2 p=v-at;float d=min(seg(p,vec2(.0022,.36*tall)),seg(p-vec2(0.,.13),vec2(.17*wide,.0022)));
- float o=max(d,0.);float s=smoothstep(px,-px,d)+exp(-o*60.)*.34+exp(-o*11.)*.09+exp(-o*3.)*.022;
- gl_FragColor=vec4(tint*s*amt,0.);}`;
-const DUST_V = `attribute vec3 a;uniform float asp,time,dpr;uniform vec2 rc;varying float k;
-void main(){vec2 p=vec2(fract(a.x+time*.004*(a.z-.4))-.5,fract(a.y+time*.006*(.3+a.z))-.5)*vec2(asp,1.);
- float d=length(p-rc);k=(.25+.75*a.z)*exp(-d*3.2)*(.6+.4*sin(time*.7+a.x*40.));
- gl_PointSize=(1.+a.z*2.2)*dpr;gl_Position=vec4(p.x*2./asp,p.y*2.,0.,1.);}`;
+// photograph already on black (laid on like light through smoke), with the shaft of light carried down to the frame
+const GLOW = `precision highp float;varying vec2 v;uniform sampler2D tex;uniform float tAsp,size,amt,fade;uniform vec2 at;
+void main(){vec2 q=(v-at)/size,uv=vec2(q.x/tAsp+.5,.5-q.y);vec3 c=vec3(0.);
+ if(uv.x>0.&&uv.x<1.&&uv.y<1.&&uv.y>0.)c=texture2D(tex,uv).rgb*pow(clamp((v.y+.5-fade)*3.4,0.,1.),.8);
+ float y=clamp((.5-q.y),0.,1.);float b=exp(-pow(q.x/(.137+y*.27),2.))*exp(-y*1.9)*.10;
+ gl_FragColor=vec4((1.-(1.-c)*(1.-b*vec3(1.,.97,.9)))*amt,0.);}`;
+// timber cross on the hill; the ring behind it blooms over its edges
+const WOOD = `precision highp float;varying vec2 v;${RING}uniform sampler2D tex;uniform float amt,size;uniform vec2 at;
+void main(){vec2 q=(v-at)/size,uv=vec2(q.x/1.77778+.5,.5-q.y);if(uv.x<0.||uv.x>1.||uv.y>1.||uv.y<0.)discard;
+ vec4 t=texture2D(tex,uv);float e=smoothstep(0.,.10,uv.x)*smoothstep(1.,.985,uv.x);float a=t.a*amt*e*pow(clamp((1.-uv.y)*4.5,0.,1.),.6);
+ vec3 c=t.rgb;c=1.-(1.-c)*(1.-tint*pow(min(spread(v)*.5,1.),.62)*.62);
+ gl_FragColor=vec4(c*a,a);}`;
+// tomb: rendered plates. leak = only the light round the stone, shut = dawn, open; and the frames between
+const TOMB = `precision highp float;varying vec2 v;uniform sampler2D leakT,shutT,openT,f0,f1;uniform float amt,leak,dawn,roll,mixf,cut,size;uniform vec2 at,soft;
+void main(){vec2 q=(v-at)/size,uv=vec2(q.x/1.77778+.5,.5-q.y);if(uv.x<0.||uv.x>1.||uv.y>1.||uv.y<0.)discard;
+ vec3 c=mix(texture2D(leakT,uv).rgb*leak,texture2D(shutT,uv).rgb,dawn);
+ if(roll>.0){vec3 o=mix(texture2D(shutT,uv).rgb,texture2D(openT,uv).rgb,smoothstep(.0,.8,roll));
+  vec2 fu=vec2((uv.x-cut)/(1.-cut),uv.y);if(fu.x>0.&&roll<1.)o=mix(o,mix(texture2D(f0,fu).rgb,texture2D(f1,fu).rgb,mixf),smoothstep(.0,.08,fu.x));c=o;}
+ vec3 m=smoothstep(vec3(0.),vec3(soft.xx,soft.y)+.0001,vec3(min(uv.x,1.-uv.x),1.-uv.y,uv.y));
+ c*=mix(vec3(1.,.60,.26),vec3(1.),amt); // cools like an ember as it fades
+ gl_FragColor=vec4(c,1.)*amt*m.x*m.y*m.z;}`;
+const DUST_V = `attribute vec3 a;uniform float asp,time,dpr,zm,zo;uniform vec2 rc;varying float k;
+void main(){vec2 p=vec2(fract(a.x+time*.003*(a.z-.4))-.5,fract(a.y+time*.004*(.3+a.z))-.5)*vec2(asp,1.);
+ float d=length(p-rc*zm-vec2(0.,zo));k=(.25+.75*a.z)*exp(-d*3.4)*(.6+.4*sin(time*.6+a.x*40.));
+ gl_PointSize=(1.+a.z*1.9)*dpr;gl_Position=vec4(p.x*2./asp,p.y*2.,0.,1.);}`;
 const DUST_F = `precision mediump float;varying float k;uniform vec3 tint;uniform float ri;
-void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(tint*ri*k*smoothstep(.5,.1,d)*.55,0.);}`;
+void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(tint*ri*k*smoothstep(.5,.1,d)*.42,0.);}`;
 
 window.Light = async function (canvas, art) {
   const gl = canvas.getContext('webgl', {antialias: true, alpha: false, powerPreference: 'high-performance'});
@@ -122,16 +92,16 @@ window.Light = async function (canvas, art) {
   };
   const buf = (data, type = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(type, b); gl.bufferData(type, data, gl.STATIC_DRAW); return b; };
   const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-  const texture = async (src, premul) => {
+  const texture = async (src, fmt = gl.RGBA) => {
     const i = await load(src), t = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, t);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i);
+    gl.texImage2D(gl.TEXTURE_2D, 0, fmt, fmt, gl.UNSIGNED_BYTE, i);
     for (const k of ['WRAP_S', 'WRAP_T']) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     return t;
   };
-  const back = prog(FULL, BACK), bust = prog(BUST_V, BUST_F), glow = prog(FULL, GLOW), cross = prog(FULL, CROSS), dust = prog(DUST_V, DUST_F);
+  const back = prog(FULL, BACK), bust = prog(BUST_V, BUST_F), glow = prog(FULL, GLOW), wood = prog(FULL, WOOD), tomb = prog(FULL, TOMB), dust = prog(DUST_V, DUST_F);
   const quad = buf(new Float32Array([-1, -1, 3, -1, -1, 3]));
   const NX = 220, NY = 280, grid = new Float32Array((NX + 1) * (NY + 1) * 2), idx = new Uint16Array(NX * NY * 6);
   for (let y = 0, k = 0; y <= NY; y++) for (let x = 0; x <= NX; x++) { grid[k++] = x / NX; grid[k++] = y / NY; }
@@ -141,10 +111,19 @@ window.Light = async function (canvas, art) {
   const grain = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, grain);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, 64, 64, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, Uint8Array.from({length: 4096}, () => Math.random() * 256));
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  const pics = {};
-  await Promise.all(Object.entries(art || {}).map(async ([k, a]) => {
-    pics[k] = {...a, tex: await texture(a.color), surf: a.surface && await texture(a.surface)};
-  }));
+
+  const pics = {}, A = art || {};
+  // the bust first, so the opening is on screen quickly; the rest arrives while it is being shown
+  if (A.bust) { const [tex, light, relief] = await Promise.all([texture(A.bust.color), texture(A.bust.light, gl.LUMINANCE), texture(A.bust.relief, gl.LUMINANCE)]); pics.bust = {...A.bust, tex, light, relief}; }
+  const rest = (async () => {
+    if (A.thorns) pics.thorns = {aspect: A.thorns.aspect, tex: await texture(A.thorns.color, gl.RGB)};
+    if (A.wood) pics.wood = {tex: await texture(A.wood.color)};
+    if (A.tomb) {
+      const T = A.tomb, [leak, shut, open] = await Promise.all([T.leak, T.shut, T.open].map(s => texture(s, gl.RGB))), f = [];
+      pics.tomb = {leak, shut, open, f, cut: T.cut};
+      for (const s of T.frames) f.push(await texture(s, gl.RGB));
+    }
+  })().catch(e => console.error(e));
 
   const set = (P, o) => { for (const k in o) { const l = P.u[k], x = o[k]; if (l == null) continue; if (x.length === 2) gl.uniform2f(l, ...x); else if (x.length === 3) gl.uniform3f(l, ...x); else gl.uniform1f(l, x); } };
   const use = (P, b, n) => { gl.useProgram(P.p); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, n, gl.FLOAT, false, 0, 0); };
@@ -155,31 +134,42 @@ window.Light = async function (canvas, art) {
   const pace = () => { const t = performance.now(), d = t - last; last = t; if (d > 250) return; slow = slow * .95 + (d > 26 ? 1 : 0) * .05; if (slow > .6 && scale > .5) { scale *= .82; slow = 0; } };
 
   return {
+    rest,
     draw(s, time) {
       pace();
       const dpr = Math.min(devicePixelRatio || 1, 2, 2160 / innerHeight) * scale;
       const W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr);
       if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
-      const asp = W / H, px = 1.1 / H, tint = [s.cr, s.cg, s.cb], rc = [s.rx, s.ry];
+      // a screen narrower than 16:9 keeps the whole picture, standing on the lower edge
+      const asp = W / H, zm = asp < .9 ? 1 : Math.min(1, asp / 1.77778), zo = -(1 - zm) / 2;
+      const view = {asp, zm, zo, px: 1 / H / zm, time}, ring = {rc: [s.rx, s.ry], rr: s.rr, rw: s.rw, ri: s.ri, rp: s.rp, tint: [s.cr, s.cg, s.cb]};
+      const draw = () => gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.viewport(0, 0, W, H); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
-      use(back, quad, 2); bind(back, 'grain', grain, 2);
-      set(back, {asp, px, time, rc, rr: s.rr, rw: s.rw, ri: s.ri, rg: s.rg, disc: s.disc, stone: s.stone, roll: s.roll, door: s.door, ds: s.ds, dc: [s.dx, s.dy], back: s.back, bc: [s.bx * .6 + s.rx * .4, .06], tint});
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      use(back, quad, 2); bind(back, 'grain', grain, 2); set(back, {...view, ...ring, hollow: s.hollow, wc: [s.wx, s.wy], wr: s.wr, wk: s.wk}); draw();
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      const T = pics.tomb;
+      if (T && s.tomb > .003) {
+        const n = T.f.length - 1, x = Math.max(0, Math.min(1, s.roll)) * n, i = Math.min(n, Math.floor(x)), ready = n > 0;
+        use(tomb, quad, 2); bind(tomb, 'leakT', T.leak, 0); bind(tomb, 'shutT', T.shut, 1); bind(tomb, 'openT', T.open, 2);
+        bind(tomb, 'f0', ready ? T.f[i] : T.open, 3); bind(tomb, 'f1', ready ? T.f[Math.min(n, i + 1)] : T.open, 4);
+        set(tomb, {...view, amt: s.tomb, leak: s.leak, dawn: s.dawn, roll: s.roll, mixf: x - i, cut: T.cut, size: s.ts * Math.max(1, asp / 1.77778), soft: asp < .9 ? [.12, .12] : [0, zm < .995 ? .3 : 0], at: [s.tx, s.ty]}); draw();
+      }
+      const w = pics.wood;
+      if (w && s.wood > .003) { use(wood, quad, 2); bind(wood, 'tex', w.tex, 0); set(wood, {...view, ...ring, amt: s.wood, size: s.os, at: [s.ox, s.oy]}); draw(); }
       const b = pics.bust;
       if (b && s.lit > .003) {
         gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT);
         use(bust, gridB, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxB);
-        bind(bust, 'tex', b.tex, 0); bind(bust, 'surf', b.surf, 1);
-        set(bust, {asp, tAsp: b.aspect, depth: b.depth, size: s.bs, yaw: s.yaw, pitch: s.pitch, at: [s.bx, s.by], lit: s.lit, key: s.key, warm: s.warm, ri: s.ri, rr: s.rr, rc, tint, dir: [s.lx, s.ly, s.lz], fade: s.fade});
+        bind(bust, 'tex', b.tex, 0); bind(bust, 'light', b.light, 1); bind(bust, 'relief', b.relief, 2);
+        set(bust, {...view, tint: ring.tint, tAsp: b.aspect, depth: b.depth, size: s.bs, yaw: s.yaw, pitch: s.pitch, at: [s.bx, s.by], lit: s.lit, lr: s.lr, lk: s.lk, ll: s.ll, lt: s.lt, rim: s.rim, cool: s.cool, fade: s.fade});
         gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
         gl.disable(gl.DEPTH_TEST);
       }
-      gl.blendFunc(gl.ONE, gl.ONE);
       const g = pics.thorns;
-      if (g && s.pic > .003) { use(glow, quad, 2); bind(glow, 'tex', g.tex, 0); set(glow, {asp, tAsp: g.aspect, size: s.ps, amt: s.pic, at: [s.px, s.py], px, rr: s.rr, disc: s.disc, rc}); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-      if (s.cross > .003) { use(cross, quad, 2); set(cross, {asp, px, amt: s.cross, tall: s.tall, wide: s.wide, at: [s.cx, s.cy], tint}); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-      if (s.ri + s.door > .01) { use(dust, dustB, 3); set(dust, {asp, time, dpr, tint, rc: s.door > s.ri ? [s.dx, s.dy] : rc, ri: Math.min(1, s.ri + s.door)}); gl.drawArrays(gl.POINTS, 0, N); }
+      if (g && s.pic > .003) { gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR); use(glow, quad, 2); bind(glow, 'tex', g.tex, 0); set(glow, {...view, tAsp: g.aspect, size: s.ps, amt: s.pic, fade: s.fade, at: [s.px, s.py]}); draw(); }
+      gl.blendFunc(gl.ONE, gl.ONE);
+      const lamp = Math.min(1, s.ri + s.tomb * s.roll);
+      if (lamp > .01) { use(dust, dustB, 3); set(dust, {...view, dpr, tint: ring.tint, rc: s.tomb > .5 ? [s.tx + .27 * s.ts, s.ty - .12 * s.ts] : ring.rc, ri: lamp}); gl.drawArrays(gl.POINTS, 0, N); }
     }
   };
 };

@@ -5,12 +5,12 @@ const tall = () => innerWidth < innerHeight * .9;
 const light = await window.Light($('light'), window.ART).catch(e => { console.error(e); return null; });
 document.body.classList.toggle('flat', !light);
 const EASE = {
-  soft: t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2,
+  soft: t => t * t * t * (t * (6 * t - 15) + 10),
   cut: () => 1,
-  roll: t => t < .22 ? .06 * (t / .22) ** 2 : .06 + .94 * (1 - (1 - (t - .22) / .78) ** 2.6)
+  roll: t => t < .24 ? .05 * (t / .24) ** 2 : .05 + .95 * (k => k * k * (3 - 2 * k))((t - .24) / .76) // heavy: strains first, then goes
 };
 const goal = s => ({...BASE, ...s.light, ...(tall() ? s.tallScreen : null)});
-let at = -1, now = {...BASE, lit: 0, ri: 0, back: 0}, legs = [], began = 0, settled = 0, shown = now;
+let at = -1, now = {...BASE, ...goal(SCENES[0]), lit: 0, ri: 0, wk: 0, yaw: -.30}, legs = [], began = 0, settled = 0, shown = now;
 
 const ticks = $('ticks');
 for (let i = 1; i <= TOTAL; i++) ticks.append(document.createElement('i'));
@@ -32,10 +32,10 @@ function go(i, instant) {
       else if (jump) { from = {...from, ...jump, ...begin}; add(ms, {...from, ...step}, 'soft'); }
       else { const to = {...from, ...step}; if (tall()) for (const k in step) if (k in (s.tallScreen || {})) to[k] = end[k]; add(ms, to, ease); }
     }
-  } else add(first ? 2600 : forward ? 2200 : 1300, end);
+  } else add(first ? 4600 : forward ? 3800 : 2200, end);
   began = performance.now();
   Type.build(copy, s);
-  Type.enter(copy, first ? 1300 : !forward ? 500 : s.textAt || 1050);
+  Type.enter(copy, first ? 2200 : !forward ? 900 : s.textAt || 1900);
   $('label').textContent = s.label || '';
   $('name').textContent = s.name;
   [...ticks.children].forEach((t, k) => t.className = k + 1 === s.id ? 'on' : SCENES.some(x => x.id === k + 1) ? 'has' : '');
@@ -62,9 +62,9 @@ function frame(t) {
     const s = {...now}, h = t / 1000;
     if (!calm.matches) {
       settled = Math.min(1, Math.max(0, (t - began - total()) / 4000));
-      s.yaw += Math.sin(h * .42) * .030; s.pitch += Math.sin(h * .31) * .008;
-      s.lx += Math.sin(h * .5) * .10; s.ri *= 1 + Math.sin(h * 1.1) * .035;
-      s.bs *= 1 + settled * .012 * (1 - Math.cos(h * .15)); s.ps *= 1 + settled * .010 * (1 - Math.cos(h * .15));
+      s.yaw += Math.sin(h * .30) * .045; s.pitch += Math.sin(h * .23) * .010;
+      s.lk *= 1 + Math.sin(h * .30 + .6) * .10; s.leak *= 1 + Math.sin(h * 1.3) * .05;
+      const push = 1 + settled * .010 * (1 - Math.cos(h * .13)); s.bs *= push; s.ps *= push;
     }
     light.draw(s, h % 1000);
   }
@@ -84,7 +84,7 @@ let x0 = null, wheel = 0;
 const pad = $('light');
 pad.addEventListener('pointerdown', e => x0 = e.clientX);
 pad.addEventListener('pointerup', e => { if (x0 === null) return; const d = e.clientX - x0; x0 = null; if (Math.abs(d) > 45) d < 0 ? next() : prev(); else e.clientX < innerWidth * .25 ? prev() : next(); });
-addEventListener('wheel', e => { const t = performance.now(); if (Math.abs(e.deltaY) < 12 || t - wheel < 900) return; wheel = t; e.deltaY > 0 ? next() : prev(); }, {passive: true});
+addEventListener('wheel', e => { const t = performance.now(); if (Math.abs(e.deltaY) < 12 || t - wheel < 1200) return; wheel = t; e.deltaY > 0 ? next() : prev(); }, {passive: true});
 addEventListener('resize', () => { if (at >= 0) { const end = goal(SCENES[at]); legs = [{ms: 1, from: end, to: end, ease: EASE.cut}]; began = performance.now() - 2; } });
 let idle; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 3500); };
 for (const n of ['pointermove', 'keydown', 'pointerdown']) addEventListener(n, wake); wake();

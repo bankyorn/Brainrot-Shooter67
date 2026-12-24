@@ -34,20 +34,20 @@ window.Type = {
     for (const g of root.children) {
       let n = 0;
       for (const line of g.querySelectorAll('.line')) {
-        [...line.children].forEach((c, i) => on(c, [{opacity: 0, transform: 'translateY(.85em)'}, {opacity: 1, transform: 'none'}], {duration: 950, delay: t + n + i * 42}));
-        n += 190;
+        [...line.children].forEach((c, i) => on(c, [{opacity: 0, transform: 'translateY(.85em)'}, {opacity: 1, transform: 'none'}], {duration: 1500, delay: t + n + i * 62}));
+        n += 320;
       }
-      for (const p of g.querySelectorAll('p')) { on(p, [{opacity: 0, transform: 'translateY(1.1em)', clipPath: 'inset(0 0 100% 0)'}, {opacity: 1, transform: 'none', clipPath: 'inset(-20% 0 -20% 0)'}], {duration: 1000, delay: t + n + 260}); n += 160; }
-      t += 260;
+      for (const p of g.querySelectorAll('p')) { on(p, [{opacity: 0, transform: 'translateY(1.1em)', clipPath: 'inset(0 0 100% 0)'}, {opacity: 1, transform: 'none', clipPath: 'inset(-20% 0 -20% 0)'}], {duration: 1500, delay: t + n + 420}); n += 240; }
+      t += 480;
     }
   },
   // The old text lifts and fades line by line, the top line first.
   leave(root) {
     live = [];
     const old = root.cloneNode(true); old.classList.add('gone'); old.removeAttribute('id'); old.inert = true; root.after(old);
-    const parts = old.querySelectorAll('.line,p'), len = calm.matches ? 200 : 620;
-    parts.forEach((p, i) => p.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: calm.matches ? 'none' : 'translateY(-9vh)'}], {duration: len, delay: calm.matches ? 0 : i * 45, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards'}));
-    setTimeout(() => old.remove(), len + parts.length * 45 + 60);
+    const parts = old.querySelectorAll('.line,p'), len = calm.matches ? 200 : 1000;
+    parts.forEach((p, i) => p.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: calm.matches ? 'none' : 'translateY(-9vh)'}], {duration: len, delay: calm.matches ? 0 : i * 70, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards'}));
+    setTimeout(() => old.remove(), len + parts.length * 70 + 60);
   },
   finish() { live.forEach(a => a.finish()); live = []; }
 };
