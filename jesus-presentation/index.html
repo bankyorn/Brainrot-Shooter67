@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>พระเยซูแห่งนาซาเร็ธ</title>
+<meta name="claude:search" content="Thai presentation on the life of Jesus of Nazareth, played full screen one scene at a time with arrow keys, clicker, tap or swipe. Dark museum look: a bronze bust, one ring of light that changes shape, large serif headlines that rise letter by letter. Also: พระเยซู ชีวประวัติ สไลด์ พรีเซนเทชัน, Bible slides, animated deck.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050507">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="light"></canvas>
+<div class="rules"></div>
+<div id="ticks" aria-hidden="true"></div>
+<div id="name"></div>
+<main id="copy" aria-live="polite"></main>
+<div id="label"></div>
+<nav aria-label="ควบคุมสไลด์">
+<button id="prev" aria-label="ฉากก่อนหน้า"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button id="next" aria-label="ฉากถัดไป"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+<button id="full" aria-label="เต็มจอ"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</nav>
+<script src="assets/bust.js"></script>
+<script src="assets/thorns.js"></script>
+<script src="src/light.js"></script>
+<script src="src/type.js"></script>
+<script src="src/content.js"></script>
+<script src="src/stage.js"></script>
+</body>
+</html>
